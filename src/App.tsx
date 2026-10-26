@@ -1,6 +1,8 @@
 import { router } from "./components/routing/routing";
 import CssBaseline from '@mui/material/CssBaseline';
+import { ThemeProvider } from "@mui/material/styles";
 import { RouterProvider } from "react-router-dom";
+import { theme } from "./theme/theme";
 import { UserStatusContextProvider } from "./contexts/UserStatusContext";
 import { ErrorSnackbarContextProvider } from "./contexts/ErrorSnackbarContext";
 import { AuthApiContextProvider } from "./contexts/AuthApiContext";
@@ -20,8 +22,10 @@ function App() {
       <ErrorSnackbarContextProvider>
         <UserStatusContextProvider>
           <AuthApiContextProvider>
-            <CssBaseline />
-            <RouterProvider router={router} />
+            <ThemeProvider theme={theme}>
+              <CssBaseline />
+              <RouterProvider router={router} />
+            </ThemeProvider>
           </AuthApiContextProvider>
         </UserStatusContextProvider>
       </ErrorSnackbarContextProvider>

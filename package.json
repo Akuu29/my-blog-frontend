@@ -18,6 +18,9 @@
   "dependencies": {
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@fontsource/oswald": "^5.3.0",
     "@mui/icons-material": "^5.15.16",
     "@mui/material": "^5.15.16",
     "@tanstack/query-async-storage-persister": "^5.100.14",
