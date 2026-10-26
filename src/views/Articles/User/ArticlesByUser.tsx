@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -16,12 +15,6 @@ import { userApi } from "../../../services/user-api";
 import { useMyArticles } from "../../../hooks/useMyArticles";
 import { ARTICLES_PER_PAGE } from "../../../config/constants";
 import type { Tag } from "../../../types/tag";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "string",
-  }
-});
 
 function ArticlesByUser() {
   const navigate = useNavigate();
@@ -88,36 +81,34 @@ function ArticlesByUser() {
   );
 
   return (
-    <ThemeProvider theme={theme}>
-      <PageLayout leftSideBar={leftSideBar} rightSideBar={rightSideBar}>
-        <Stack spacing={2} sx={{ margin: 5 }}>
-          {/* Page Title */}
-          <Box sx={{ textAlign: "center" }}>
-            <Typography sx={{ fontFamily: "monospace", fontSize: "1.25rem" }}>
-              {`${userName}'s Public Articles`}
-            </Typography>
-          </Box>
+    <PageLayout leftSideBar={leftSideBar} rightSideBar={rightSideBar}>
+      <Stack spacing={2} sx={{ margin: 5 }}>
+        {/* Page Title */}
+        <Box sx={{ textAlign: "center" }}>
+          <Typography sx={{ fontSize: "1.25rem" }}>
+            {`${userName}'s Public Articles`}
+          </Typography>
+        </Box>
 
-          {isPending && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <CircularProgress />
-            </Box>
-          )}
-          {isError && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <Typography color="error">記事の取得に失敗しました。</Typography>
-            </Box>
-          )}
-          {data && <ArticleList articles={data.items} userId={userId} />}
-        </Stack>
-
-        {totalPages > 1 && (
-          <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
-            <Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" />
+        {isPending && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <CircularProgress />
           </Box>
         )}
-      </PageLayout>
-    </ThemeProvider>
+        {isError && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <Typography color="error">記事の取得に失敗しました。</Typography>
+          </Box>
+        )}
+        {data && <ArticleList articles={data.items} userId={userId} />}
+      </Stack>
+
+      {totalPages > 1 && (
+        <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
+          <Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" />
+        </Box>
+      )}
+    </PageLayout>
   );
 }
 

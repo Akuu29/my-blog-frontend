@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
 
+import { FONT_FAMILY } from "../../../theme/fonts";
 import type { Article } from "../../../types/article";
 
 type ArticleListProps = {
@@ -32,7 +33,7 @@ function ArticleList({ articles, userId }: ArticleListProps) {
             onClick={() => onClickArticle(article)}>
             <Grid container spacing={1}>
               <Grid item xs={12}>
-                <Typography variant="h4">
+                <Typography variant="articleTitle">
                   {article.title}
                 </Typography>
               </Grid>
@@ -56,7 +57,7 @@ function ArticleList({ articles, userId }: ArticleListProps) {
                     style={{
                       backgroundColor: "transparent",
                       color: "inherit",
-                      fontFamily: "string",
+                      fontFamily: FONT_FAMILY.article,
                     }}
                     skipHtml={true}
                     rehypePlugins={[rehypeSanitize]}

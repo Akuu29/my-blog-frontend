@@ -15,6 +15,7 @@ import ArticleAdminMenu from "./ArticleAdminMenu";
 import { articleApi } from "../../../services/article-api";
 import handleError from "../../../utils/handle-error";
 import { ErrorSnackbarContext } from "../../../contexts/ErrorSnackbarContext";
+import { FONT_FAMILY } from "../../../theme/fonts";
 import type { Article, ArticleStatus } from "../../../types/article";
 import type { ErrorResponse } from "../../../types/error-response";
 import type { ErrorSnackbarContextProps } from "../../../types/error-snackbar-context";
@@ -101,7 +102,7 @@ function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps)
           <Grid container spacing={1}>
             <Grid item xs={12}>
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Typography variant="h5">{article.title}</Typography>
+                <Typography variant="articleTitle">{article.title}</Typography>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   {getStatusBadge(article.status)}
                   <div onClick={(e) => e.stopPropagation()}>
@@ -135,7 +136,7 @@ function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps)
                   style={{
                     backgroundColor: "transparent",
                     color: "inherit",
-                    fontFamily: "string",
+                    fontFamily: FONT_FAMILY.article,
                   }}
                   skipHtml={true}
                   rehypePlugins={[rehypeSanitize]}

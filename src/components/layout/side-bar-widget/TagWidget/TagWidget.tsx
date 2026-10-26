@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useContext, useRef } from "react";
 import { useNavigate } from 'react-router-dom';
-import { ThemeProvider } from "@emotion/react";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -20,12 +18,6 @@ import handleError from "../../../../utils/handle-error";
 import type { UserStatusContextProps } from "../../../../types/user-status-context";
 import type { ErrorSnackbarContextProps } from "../../../../types/error-snackbar-context";
 import type { Tag, NewTag } from "../../../../types/tag";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: 'monospace',
-  },
-});
 
 type TagWidgetProps = {
   setSelectedTags: (tags: Array<Tag>) => void;
@@ -124,7 +116,7 @@ function TagWidget({ setSelectedTags, userId, showAdminMenu }: TagWidgetProps) {
   }, [selectedTagIds, tags, setSelectedTags]);
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
       <Box sx={{
         display: "flex",
         alignItems: "center",
@@ -189,7 +181,7 @@ function TagWidget({ setSelectedTags, userId, showAdminMenu }: TagWidgetProps) {
           />
         ))}
       </TagList>
-    </ThemeProvider>
+    </>
   );
 }
 

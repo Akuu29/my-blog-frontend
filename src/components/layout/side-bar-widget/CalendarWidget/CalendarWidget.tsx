@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -20,12 +19,6 @@ const MONTH_LIST = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
 ];
-
-const theme = createTheme({
-  typography: {
-    fontFamily: 'monospace',
-  },
-});
 
 type CalendarWidgetProps = {
   userId: string;
@@ -58,8 +51,8 @@ function CalendarWidget({ userId }: CalendarWidgetProps) {
   }, [data]);
 
   return (
-    <ThemeProvider theme={theme}>
-      <Typography sx={{ fontFamily: 'monospace', fontWeight: 600, p: 1 }}>
+    <>
+      <Typography sx={{ fontWeight: 600, p: 1 }}>
         Date
       </Typography>
       {Object.keys(articlesByDate).sort().reverse().map((year) => (
@@ -92,7 +85,7 @@ function CalendarWidget({ userId }: CalendarWidgetProps) {
           ))}
         </Accordion>
       ))}
-    </ThemeProvider>
+    </>
   );
 }
 

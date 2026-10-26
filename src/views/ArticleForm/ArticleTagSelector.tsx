@@ -80,7 +80,7 @@ function ArticleTagSelector({ existingTags, selectedTags, setSelectedTags }: Art
       >
         <Box sx={{ p: 1, minWidth: 240 }}>
           {selectedTags.length === 0 ? (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'monospace' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               No tags selected
             </Typography>
           ) : (

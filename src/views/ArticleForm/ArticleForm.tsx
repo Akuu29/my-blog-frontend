@@ -1,7 +1,5 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ThemeProvider } from "@emotion/react";
-import { createTheme } from "@mui/material/styles";
 import MDEditor, { commands } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import Stack from "@mui/material/Stack";
@@ -21,6 +19,7 @@ import ArticleTitleInput from "./ArticleTitleInput";
 import ArticleCategorySelector from "./ArticleCategorySelector";
 import ArticleTagSelector from "./ArticleTagSelector";
 import ArticleImageUploader from "./ArticleImageUploader";
+import { FONT_FAMILY } from "../../theme/fonts";
 import type { ErrorSnackbarContextProps } from "../../types/error-snackbar-context";
 import type { Article, NewArticle, UpdateArticle, ArticleStatus } from "../../types/article";
 import type { Category } from "../../types/category";
@@ -28,12 +27,6 @@ import type { Tag } from "../../types/tag";
 import type { Image } from "../../types/image";
 import type { PagedBody } from "../../types/paged-body";
 import type { UserStatusContextProps } from "../../types/user-status-context";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "monospace",
-  },
-});
 
 function ArticleForm() {
   const navigate = useNavigate();
@@ -287,7 +280,7 @@ function ArticleForm() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
       <Stack
         direction="row"
         sx={{
@@ -312,9 +305,6 @@ function ArticleForm() {
           <Button
             variant="outlined"
             endIcon={<PublishIcon />}
-            sx={{
-              fontFamily: "monospace",
-            }}
             onClick={handlePublish}>
             Publish
           </Button>
@@ -327,9 +317,10 @@ function ArticleForm() {
         height={1200}
         previewOptions={{
           rehypePlugins: [rehypeSanitize],
+          style: { fontFamily: FONT_FAMILY.article },
         }}
       />
-    </ThemeProvider>
+    </>
   );
 }
 

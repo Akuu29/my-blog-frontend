@@ -56,7 +56,6 @@ function LongMenu({ options, clickMenuItemHandler }: { options: Array<string>, c
           <MenuItem
             key={option}
             onClick={handleClickMenuItem}
-            sx={{ fontFamily: 'monospace' }}
           >
             {option}
           </MenuItem>

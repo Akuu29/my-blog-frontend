@@ -96,7 +96,6 @@ function CategoryRow({
             <Typography
               sx={{
                 m: 1,
-                fontFamily: 'monospace',
               }}
               key={category.id}>
               {category.name}

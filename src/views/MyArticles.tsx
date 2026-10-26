@@ -1,6 +1,5 @@
 import { useState, useEffect, useContext, useRef, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -26,12 +25,6 @@ import type { UserStatusContextProps } from "../types/user-status-context";
 const VALID_TABS: MyArticlesTab[] = ["published", "private"];
 
 type MyArticlesTab = "published" | "private";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "string",
-  }
-});
 
 function MyArticles() {
   const navigate = useNavigate();
@@ -107,66 +100,64 @@ function MyArticles() {
   );
 
   return (
-    <ThemeProvider theme={theme}>
-      <PageLayout
-        leftSideBar={leftSideBar}
-        rightSideBar={rightSideBar}
-      >
-        <Stack spacing={2} sx={{ margin: 5 }}>
-          {/* Header */}
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Typography variant="h4" sx={{ fontFamily: "monospace" }}>
-              My Articles
-            </Typography>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => navigate("/editor")}
-            >
-              New Article
-            </Button>
-          </Box>
+    <PageLayout
+      leftSideBar={leftSideBar}
+      rightSideBar={rightSideBar}
+    >
+      <Stack spacing={2} sx={{ margin: 5 }}>
+        {/* Header */}
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Typography variant="h4" >
+            My Articles
+          </Typography>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => navigate("/editor")}
+          >
+            New Article
+          </Button>
+        </Box>
 
-          {/* Tabs */}
-          <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-            <Tabs value={currentTab} onChange={handleTabChange} aria-label="article status tabs">
-              <Tab label="Published" value="published" />
-              <Tab label="Private" value="private" />
-            </Tabs>
-          </Box>
+        {/* Tabs */}
+        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+          <Tabs value={currentTab} onChange={handleTabChange} aria-label="article status tabs">
+            <Tab label="Published" value="published" />
+            <Tab label="Private" value="private" />
+          </Tabs>
+        </Box>
 
-          {/* Article list */}
-          {isPending && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <CircularProgress />
-            </Box>
-          )}
-          {isError && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <Typography color="error">記事の取得に失敗しました。</Typography>
-            </Box>
-          )}
-          {data && (
-            <ArticleListWithStatus
-              articles={data.items}
-              userId={userStatus.currentUserId}
-            />
-          )}
-        </Stack>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
-            <Pagination
-              count={totalPages}
-              page={page}
-              onChange={handlePageChange}
-              color="primary"
-            />
+        {/* Article list */}
+        {isPending && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <CircularProgress />
           </Box>
         )}
-      </PageLayout>
-    </ThemeProvider>
+        {isError && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <Typography color="error">記事の取得に失敗しました。</Typography>
+          </Box>
+        )}
+        {data && (
+          <ArticleListWithStatus
+            articles={data.items}
+            userId={userStatus.currentUserId}
+          />
+        )}
+      </Stack>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
+          <Pagination
+            count={totalPages}
+            page={page}
+            onChange={handlePageChange}
+            color="primary"
+          />
+        </Box>
+      )}
+    </PageLayout>
   );
 }
 

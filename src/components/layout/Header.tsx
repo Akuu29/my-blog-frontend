@@ -127,7 +127,6 @@ function Header() {
         ) : (
           <Button color="inherit" onClick={handleSignIn}>
             <Typography sx={{
-              fontFamily: 'monospace',
               fontWeight: 700,
               letterSpacing: '.1rem',
               px: 1,
@@ -155,7 +154,6 @@ function Header() {
               noWrap
               component="div"
               sx={{
-                fontFamily: 'monospace',
                 fontWeight: 300,
                 letterSpacing: '.3rem',
                 textDecoration: 'none',

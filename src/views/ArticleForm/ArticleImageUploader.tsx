@@ -95,7 +95,6 @@ function ArticleImageUploader({ articleId, uploadedImages, setUploadedImages, on
         variant="outlined"
         component="label"
         startIcon={<UploadIcon />}
-        sx={{ fontFamily: 'monospace' }}
       >
         Upload Image
         <input
@@ -120,7 +119,7 @@ function ArticleImageUploader({ articleId, uploadedImages, setUploadedImages, on
       >
         <Box sx={{ p: 1, minWidth: 240 }}>
           {uploadedImages.length === 0 ? (
-            <Box sx={{ px: 1, py: 0.5, fontFamily: 'monospace', fontSize: '0.8rem', color: 'text.secondary' }}>
+            <Box sx={{ px: 1, py: 0.5, fontSize: '0.8rem', color: 'text.secondary' }}>
               No images uploaded
             </Box>
           ) : (

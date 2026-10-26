@@ -137,7 +137,6 @@ function CategoryWidget({ userId, showAdminMenu }: CategoryWidgetProps) {
         p: 1,
       }}>
         <Typography sx={{
-          fontFamily: 'monospace',
           variant: "h1",
           fontWeight: 600,
         }}>
