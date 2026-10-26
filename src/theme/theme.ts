@@ -2,6 +2,10 @@ import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 import { FONT_FAMILY } from "./fonts";
 
 declare module "@mui/material/styles" {
+  interface TypeBackground {
+    // Header and page header band
+    band: string;
+  }
   interface TypographyVariants {
     articleTitle: React.CSSProperties;
     articleBody: React.CSSProperties;
@@ -28,6 +32,7 @@ const baseTheme = createTheme({
   palette: {
     background: {
       default: "#F3F4F5",
+      band: "#E9EBED",
     },
     text: {
       primary: "#111111",
