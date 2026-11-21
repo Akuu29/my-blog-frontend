@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useRef, useMemo } from "react";
+import { useEffect, useContext } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -10,19 +10,21 @@ import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
 import AddIcon from "@mui/icons-material/Add";
 
-import PageLayout from "../components/layout/PageLayout";
-import CalendarWidget from "../components/layout/side-bar-widget/CalendarWidget/CalendarWidget";
-import CategoryWidget from "../components/layout/side-bar-widget/CategoryWidget/CategoryWidget";
-import TagWidget from "../components/layout/side-bar-widget/TagWidget/TagWidget";
+import PageHeaderBand from "../components/layout/PageHeaderBand";
 import ArticleListWithStatus from "./Articles/components/ArticleListWithStatus";
 import { useMyArticles } from "../hooks/useMyArticles";
 import { UserStatusContext } from "../contexts/UserStatusContext";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { Tag } from "../types/tag";
+import { PAGE_PADDING_X } from "../theme/layout";
+import { formatArticleCount } from "../utils/format-article-count";
 import type { ArticleStatus } from "../types/article";
 import type { UserStatusContextProps } from "../types/user-status-context";
 
 const VALID_TABS: MyArticlesTab[] = ["published", "private"];
+
+// Placeholder until U5: tag IDs will come from the URL filter state (the sidebar tag widget is removed).
+// Kept as a constant so useMyArticles gets a stable reference across renders.
+const NO_TAG_IDS: Array<string> = [];
 
 type MyArticlesTab = "published" | "private";
 
@@ -36,14 +38,11 @@ function MyArticles() {
   const rawPage = Number(searchParams.get("page") ?? "1");
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const [selectedTags, setSelectedTags] = useState<Array<Tag>>([]);
-  const selectedTagIds = useMemo(() => selectedTags.map(t => t.id), [selectedTags]);
-
   const userId = userStatus.currentUserId ?? "";
   const { data, isPending, isError } = useMyArticles(
     userId,
     currentTab as ArticleStatus,
-    selectedTagIds,
+    NO_TAG_IDS,
     page,
   );
 
@@ -59,19 +58,6 @@ function MyArticles() {
     window.scrollTo(0, 0);
   };
 
-  // Reset page to 1 when tags change
-  const prevTagIdsRef = useRef(selectedTagIds.join(","));
-  useEffect(() => {
-    const serialized = selectedTagIds.join(",");
-    if (prevTagIdsRef.current === serialized) return;
-    prevTagIdsRef.current = serialized;
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      next.set("page", "1");
-      return next;
-    });
-  }, [selectedTagIds, setSearchParams]);
-
   useEffect(() => {
     if (!userId) {
       if (window.history.length > 1) {
@@ -86,42 +72,34 @@ function MyArticles() {
     return null;
   }
 
-  const leftSideBar = (
-    <Stack spacing={1}>
-      {userStatus.currentUserId && <CalendarWidget userId={userStatus.currentUserId} />}
-    </Stack>
-  );
-
-  const rightSideBar = (
-    <Stack spacing={1}>
-      {userStatus.currentUserId && <CategoryWidget userId={userStatus.currentUserId} showAdminMenu={true} />}
-      {userStatus.currentUserId && <TagWidget setSelectedTags={setSelectedTags} userId={userStatus.currentUserId} showAdminMenu={true} />}
-    </Stack>
-  );
-
   return (
-    <PageLayout
-      leftSideBar={leftSideBar}
-      rightSideBar={rightSideBar}
-    >
-      <Stack spacing={2} sx={{ margin: 5 }}>
-        {/* Header */}
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Typography variant="h4" >
-            My Articles
-          </Typography>
+    <>
+      <PageHeaderBand
+        title="My Articles"
+        subtitle={data ? formatArticleCount(data.total) : undefined}
+        actions={
           <Button
-            variant="contained"
+            variant="outlined"
+            color="inherit"
             startIcon={<AddIcon />}
             onClick={() => navigate("/editor")}
+            sx={{ borderRadius: 0, bgcolor: "background.paper" }}
           >
             New Article
           </Button>
-        </Box>
+        }
+      />
 
-        {/* Tabs */}
+      <Stack spacing={3} sx={{ px: PAGE_PADDING_X, py: { xs: 2, md: 3 } }}>
+        {/* Status tabs */}
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <Tabs value={currentTab} onChange={handleTabChange} aria-label="article status tabs">
+          <Tabs
+            value={currentTab}
+            onChange={handleTabChange}
+            aria-label="article status tabs"
+            textColor="inherit"
+            TabIndicatorProps={{ sx: { bgcolor: "text.primary" } }}
+          >
             <Tab label="Published" value="published" />
             <Tab label="Private" value="private" />
           </Tabs>
@@ -144,20 +122,20 @@ function MyArticles() {
             userId={userStatus.currentUserId}
           />
         )}
-      </Stack>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
-          <Pagination
-            count={totalPages}
-            page={page}
-            onChange={handlePageChange}
-            color="primary"
-          />
-        </Box>
-      )}
-    </PageLayout>
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              color="primary"
+            />
+          </Box>
+        )}
+      </Stack>
+    </>
   );
 }
 
