@@ -13,7 +13,7 @@ import CategoryWidget from "../../../components/layout/side-bar-widget/CategoryW
 import TagWidget from "../../../components/layout/side-bar-widget/TagWidget/TagWidget";
 import ArticleList from "../components/ArticleList";
 import { userApi } from "../../../services/user-api";
-import { useMyArticles } from "../../../hooks/useMyArticles";
+import { useUserArticles } from "../../../hooks/useUserArticles";
 import { ARTICLES_PER_PAGE } from "../../../config/constants";
 import type { Tag } from "../../../types/tag";
 
@@ -38,7 +38,7 @@ function ArticlesByUser() {
   const rawPage = Number(searchParams.get("page") ?? "1");
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const { data, isPending, isError } = useMyArticles(userId, "published", selectedTagIds, page);
+  const { data, isPending, isError } = useUserArticles(userId, selectedTagIds, page);
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
 
   useEffect(() => {

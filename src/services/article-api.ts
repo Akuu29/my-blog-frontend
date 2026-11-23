@@ -1,7 +1,15 @@
 import { httpClient, type IHttpClient } from "./http-client";
 import Result from "../utils/result";
 import type { ErrorResponse } from "../types/error-response";
-import type { Article, ArticleFilter, NewArticle, UpdateArticle, ArticlesByTagFilter } from "../types/article";
+import type {
+  Article,
+  ArticleFilter,
+  NewArticle,
+  UpdateArticle,
+  ArticlesByTagFilter,
+  MyArticleFilter,
+  MyArticlesByTagFilter,
+} from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 import type { Pagination } from "../types/pagination";
 
@@ -43,4 +51,28 @@ export class ArticleApi {
   }
 }
 
+// The signed-in user's own articles in any status. The access token is attached by the service worker.
+export class MyArticleApi {
+  constructor(private http: IHttpClient) { }
+
+  async all(filter?: MyArticleFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
+    return this.http.get(
+      "/me/articles",
+      { params: { ...(pagination ?? {}), ...(filter ?? {}) } }
+    );
+  }
+
+  async find(articleId: string): Promise<Result<Article, ErrorResponse>> {
+    return this.http.get(`/me/articles/${articleId}`);
+  }
+
+  async findByTag(filter: MyArticlesByTagFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
+    return this.http.get(
+      "/me/articles/tags",
+      { params: { ...(pagination ?? {}), ...filter } }
+    );
+  }
+}
+
 export const articleApi = new ArticleApi(httpClient);
+export const myArticleApi = new MyArticleApi(httpClient);

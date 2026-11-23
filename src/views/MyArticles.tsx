@@ -48,10 +48,10 @@ function MyArticles() {
 
   const userId = userStatus.currentUserId ?? "";
   const { data, isPending, isError } = useMyArticles(
-    userId,
     currentTab as ArticleStatus,
     selectedTagIds,
     page,
+    !!userId,
   );
 
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
@@ -147,10 +147,7 @@ function MyArticles() {
             </Box>
           )}
           {data && (
-            <ArticleListWithStatus
-              articles={data.items}
-              userId={userStatus.currentUserId}
-            />
+            <ArticleListWithStatus articles={data.items} />
           )}
         </Stack>
 

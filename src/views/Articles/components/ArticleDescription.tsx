@@ -13,6 +13,7 @@ import PageLayout from "../../../components/layout/PageLayout";
 import { useArticle } from "../../../hooks/useArticle";
 import { UserStatusContext } from "../../../contexts/UserStatusContext";
 import ArticleSummarySection from "./ArticleSummary/ArticleSummarySection";
+import type { ArticleScope } from "../../../types/article";
 
 const theme = createTheme({
   typography: {
@@ -23,11 +24,13 @@ const theme = createTheme({
 type ArticleProps = {
   leftSideBar?: React.ReactNode;
   rightSideBar?: React.ReactNode;
+  // "own" reads the signed-in user's article through /me (needed for private / draft articles)
+  scope?: ArticleScope;
 };
 
-function ArticleDescription({ leftSideBar, rightSideBar }: ArticleProps) {
+function ArticleDescription({ leftSideBar, rightSideBar, scope = "public" }: ArticleProps) {
   const { articleId } = useParams<{ articleId: string }>();
-  const { data: article, isPending, isError } = useArticle(articleId ?? "");
+  const { data: article, isPending, isError } = useArticle(articleId ?? "", scope);
   const userStatusContext = useContext(UserStatusContext);
   const isOwner = !!userStatusContext?.currentUserId && userStatusContext.currentUserId === article?.userId;
 
@@ -69,6 +72,7 @@ function ArticleDescription({ leftSideBar, rightSideBar }: ArticleProps) {
                   articleId={article.id}
                   articleStatus={article.status}
                   isOwner={isOwner}
+                  scope={scope}
                 />
               </Grid>
               <Grid item xs={12}>

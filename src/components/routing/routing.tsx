@@ -12,6 +12,7 @@ import SearchResults from "../../views/SearchResults";
 import ArticlesByUser from "../../views/Articles/User/ArticlesByUser";
 import ArticleByUser from "../../views/Articles/User/ArticleByUser";
 import MyArticles from "../../views/MyArticles";
+import MyArticle from "../../views/MyArticle";
 import Settings from "../../views/Settings";
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
       {
         "path": "/myarticles",
         element: <ProtectedRoute><MyArticles /></ProtectedRoute>
+      },
+      {
+        "path": "/myarticles/:articleId",
+        element: <ProtectedRoute><MyArticle /></ProtectedRoute>
       },
       {
         "path": "/user/:userId/articles",
