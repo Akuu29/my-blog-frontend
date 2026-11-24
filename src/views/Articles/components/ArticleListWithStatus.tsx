@@ -17,10 +17,9 @@ import type { ErrorSnackbarContextProps } from "../../../types/error-snackbar-co
 
 type ArticleListWithStatusProps = {
   articles: Array<Article>;
-  userId?: string;
 }
 
-function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps) {
+function ArticleListWithStatus({ articles }: ArticleListWithStatusProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
@@ -69,8 +68,8 @@ function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps)
     return <Chip label={label} color={color} size="small" />;
   };
 
-  const getArticlePath = (article: Article) =>
-    userId ? `/user/${userId}/article/${article.id}` : `/article/${article.id}`;
+  // Own articles (including private / draft) are only readable through /me, so open the own-article page
+  const getArticlePath = (article: Article) => `/myarticles/${article.id}`;
 
   if (articles.length === 0) {
     return (

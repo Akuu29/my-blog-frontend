@@ -8,7 +8,7 @@ import PublishIcon from "@mui/icons-material/Publish";
 
 import handleError from "../../utils/handle-error";
 import Result from "../../utils/result";
-import { articleApi } from "../../services/article-api";
+import { articleApi, myArticleApi } from "../../services/article-api";
 import { categoryApi } from "../../services/category-api";
 import { tagApi } from "../../services/tag-api";
 import { imageApi } from "../../services/image-api";
@@ -131,7 +131,8 @@ function ArticleForm() {
       };
 
       (async () => {
-        const findArticleResult = await articleApi.find(articleId);
+        // Drafts and private articles are only readable through /me
+        const findArticleResult = await myArticleApi.find(articleId);
 
         if (findArticleResult.isErr()) {
           handleError(findArticleResult.unwrap(), navigate, openSnackbarRef.current, "top", "center");

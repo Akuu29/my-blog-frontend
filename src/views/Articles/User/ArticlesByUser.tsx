@@ -9,13 +9,13 @@ import CircularProgress from "@mui/material/CircularProgress";
 import PageHeaderBand from "../../../components/layout/PageHeaderBand";
 import ArticleList from "../components/ArticleList";
 import { userApi } from "../../../services/user-api";
-import { useMyArticles } from "../../../hooks/useMyArticles";
+import { useUserArticles } from "../../../hooks/useUserArticles";
 import { ARTICLES_PER_PAGE } from "../../../config/constants";
 import { PAGE_PADDING_X } from "../../../theme/layout";
 import { formatArticleCount } from "../../../utils/format-article-count";
 
 // Placeholder until U5: tag IDs will come from the URL filter state (the sidebar tag widget is removed).
-// Kept as a constant so useMyArticles gets a stable reference across renders.
+// Kept as a constant so useUserArticles gets a stable reference across renders.
 const NO_TAG_IDS: Array<string> = [];
 
 function ArticlesByUser() {
@@ -31,7 +31,7 @@ function ArticlesByUser() {
   const rawPage = Number(searchParams.get("page") ?? "1");
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const { data, isPending, isError } = useMyArticles(userId, "published", NO_TAG_IDS, page);
+  const { data, isPending, isError } = useUserArticles(userId, NO_TAG_IDS, page);
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
 
   useEffect(() => {
