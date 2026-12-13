@@ -3,6 +3,7 @@ import Result from "../utils/result";
 import type { ErrorResponse } from "../types/error-response";
 import type {
   Article,
+  ArticleView,
   ArticleFilter,
   NewArticle,
   UpdateArticle,
@@ -18,14 +19,14 @@ export class ArticleApi {
     return this.http.post("/articles", article);
   }
 
-  async all(filter?: ArticleFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
+  async all(filter?: ArticleFilter, pagination?: Pagination): Promise<Result<PagedBody<ArticleView>, ErrorResponse>> {
     return this.http.get(
       "/articles",
       { params: { ...(pagination ?? {}), ...(filter ?? {}) } }
     );
   }
 
-  async find(article_id: string): Promise<Result<Article, ErrorResponse>> {
+  async find(article_id: string): Promise<Result<ArticleView, ErrorResponse>> {
     return this.http.get(`/articles/${article_id}`);
   }
 
@@ -46,14 +47,14 @@ export class ArticleApi {
 export class MyArticleApi {
   constructor(private http: IHttpClient) { }
 
-  async all(filter?: MyArticleFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
+  async all(filter?: MyArticleFilter, pagination?: Pagination): Promise<Result<PagedBody<ArticleView>, ErrorResponse>> {
     return this.http.get(
       "/me/articles",
       { params: { ...(pagination ?? {}), ...(filter ?? {}) } }
     );
   }
 
-  async find(articleId: string): Promise<Result<Article, ErrorResponse>> {
+  async find(articleId: string): Promise<Result<ArticleView, ErrorResponse>> {
     return this.http.get(`/me/articles/${articleId}`);
   }
 }

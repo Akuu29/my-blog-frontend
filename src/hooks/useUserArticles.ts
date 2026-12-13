@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { articleApi } from "../services/article-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { Article } from "../types/article";
+import type { ArticleView } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 
 const USER_ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
@@ -27,7 +27,7 @@ export function useUserArticles(
         { offset, perPage },
       );
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: USER_ARTICLES_STALE_TIME,
     enabled: !!userId,
@@ -43,7 +43,7 @@ export function useUserArticles(
           { offset: offset + perPage, perPage },
         );
         if (result.isErr()) throw result.unwrap();
-        return result.unwrap() as PagedBody<Article>;
+        return result.unwrap() as PagedBody<ArticleView>;
       },
       staleTime: USER_ARTICLES_STALE_TIME,
     });

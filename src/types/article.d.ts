@@ -1,3 +1,6 @@
+import type { Category } from "./category";
+import type { Tag } from "./tag";
+
 export type ArticleStatus = "draft" | "private" | "published" | "deleted";
 
 export type Article = {
@@ -9,6 +12,16 @@ export type Article = {
   categoryId: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ArticleCategory = Pick<Category, "id" | "name">;
+export type ArticleTag = Pick<Tag, "id" | "name">;
+
+// Returned by the read endpoints (list and single, public and /me).
+// Create / update return a plain Article without the embedded category and tags
+export type ArticleView = Article & {
+  category: ArticleCategory | null;
+  tags: Array<ArticleTag>;
 };
 
 export type NewArticle = {

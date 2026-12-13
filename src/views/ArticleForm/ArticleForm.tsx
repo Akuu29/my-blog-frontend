@@ -22,7 +22,7 @@ import ArticleCategorySelector from "./ArticleCategorySelector";
 import ArticleTagSelector from "./ArticleTagSelector";
 import ArticleImageUploader from "./ArticleImageUploader";
 import type { ErrorSnackbarContextProps } from "../../types/error-snackbar-context";
-import type { Article, NewArticle, UpdateArticle, ArticleStatus } from "../../types/article";
+import type { Article, ArticleStatus, ArticleTag, ArticleView, NewArticle, UpdateArticle } from "../../types/article";
 import type { Category } from "../../types/category";
 import type { Tag } from "../../types/tag";
 import type { Image } from "../../types/image";
@@ -74,7 +74,7 @@ function ArticleForm() {
     })();
   }, [userStatus.currentUserId, navigate]);
 
-  const [selectedTags, setSelectedTags] = useState<Array<Tag>>([]);
+  const [selectedTags, setSelectedTags] = useState<Array<ArticleTag>>([]);
   const [uploadedImages, setUploadedImages] = useState<Array<Image>>([]);
   const [body, setBody] = useState<string>("");
 
@@ -97,35 +97,6 @@ function ArticleForm() {
         navigate(`/editor/${article.id}`, { replace: true });
       })();
     } else if (articleId) {
-      const getCategoryName = async (categoryId: string): Promise<Result<string, null>> => {
-        const result = await categoryApi.all({ id: categoryId });
-
-        if (result.isErr()) {
-          handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-          return Result.err(null);
-        }
-
-        const categories = (result.unwrap() as PagedBody<Category>).items as Array<Category>;
-
-        if (categories.length === 0) {
-          return Result.err(null);
-        }
-
-        return Result.ok(categories[0].name);
-      };
-
-      const getTags = async (articleId: string): Promise<Result<Array<Tag>, null>> => {
-        const result = await tagApi.findTagsByArticleId(articleId);
-
-        if (result.isErr()) {
-          handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-          return Result.err(null);
-        }
-
-        const articleTags = result.unwrap() as Array<Tag>;
-        return Result.ok(articleTags);
-      };
-
       const getImages = async (articleId: string): Promise<Result<Array<Image>, null>> => {
         const result = await imageApi.all(articleId);
 
@@ -146,27 +117,11 @@ function ArticleForm() {
           return;
         }
 
-        const article = findArticleResult.unwrap() as Article;
+        const article = findArticleResult.unwrap() as ArticleView;
         setTitle(article.title);
         setBody(article.body);
-
-        if (article.categoryId) {
-          const getCategoryNameResult = await getCategoryName(article.categoryId);
-
-          if (getCategoryNameResult.isErr()) {
-            return;
-          }
-
-          setCategoryName(getCategoryNameResult.unwrap() as string);
-        }
-
-        const getTagsResult = await getTags(articleId);
-
-        if (getTagsResult.isErr()) {
-          return;
-        }
-
-        setSelectedTags(getTagsResult.unwrap() as Array<Tag>);
+        setCategoryName(article.category?.name);
+        setSelectedTags(article.tags);
 
         const getImagesResult = await getImages(articleId);
 
@@ -228,7 +183,7 @@ function ArticleForm() {
     return Result.ok(article);
   };
 
-  const attachTags = async (articleId: string, selectedTags: Array<Tag>): Promise<Result<null, null>> => {
+  const attachTags = async (articleId: string, selectedTags: Array<ArticleTag>): Promise<Result<null, null>> => {
     const result = await articleApi.attachTags(articleId, selectedTags.map((tag) => tag.id));
 
     if (result.isErr()) {
