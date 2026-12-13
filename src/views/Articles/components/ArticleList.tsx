@@ -1,13 +1,15 @@
-import ArticleCard from "./ArticleCard/ArticleCard";
+import ArticleCard, { type CardTagFilter } from "./ArticleCard/ArticleCard";
 import ArticleGrid from "./ArticleCard/ArticleGrid";
-import type { Article } from "../../../types/article";
+import type { ArticleSort, ArticleView } from "../../../types/article";
 
 type ArticleListProps = {
-  articles: Array<Article>;
+  articles: Array<ArticleView>;
   userId?: string;
+  sort?: ArticleSort;
+  tagFilter?: CardTagFilter;
 }
 
-function ArticleList({ articles, userId }: ArticleListProps) {
+function ArticleList({ articles, userId, sort, tagFilter }: ArticleListProps) {
   return (
     <ArticleGrid>
       {articles.map((article) => (
@@ -15,6 +17,8 @@ function ArticleList({ articles, userId }: ArticleListProps) {
           key={article.id}
           article={article}
           to={userId ? `/user/${userId}/article/${article.id}` : `/article/${article.id}`}
+          dateField={sort === "updated_desc" ? "updatedAt" : "createdAt"}
+          tagFilter={tagFilter}
         />
       ))}
     </ArticleGrid>

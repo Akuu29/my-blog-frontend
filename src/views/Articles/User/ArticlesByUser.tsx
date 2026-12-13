@@ -52,6 +52,12 @@ function ArticlesByUser() {
     }
   }, [userId, navigate]);
 
+  const handleAddTag = (tagId: string) => {
+    updateFilters({ tagIds: [...filters.tagIds, tagId] });
+    // The card may be far down the page; show the updated filters and the top of the list
+    window.scrollTo(0, 0);
+  };
+
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
     window.scrollTo(0, 0);
@@ -84,7 +90,14 @@ function ArticlesByUser() {
             <Typography color="error">記事の取得に失敗しました。</Typography>
           </Box>
         )}
-        {data && data.items.length > 0 && <ArticleList articles={data.items} userId={userId} />}
+        {data && data.items.length > 0 && (
+          <ArticleList
+            articles={data.items}
+            userId={userId}
+            sort={filters.sort}
+            tagFilter={{ selectedIds: filters.tagIds, onAdd: handleAddTag }}
+          />
+        )}
         {data && data.items.length === 0 && (
           <Box sx={{ textAlign: "center", py: 4 }}>
             <Typography color="text.secondary">No articles found.</Typography>

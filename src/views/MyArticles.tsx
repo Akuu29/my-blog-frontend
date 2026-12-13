@@ -57,6 +57,12 @@ function MyArticles() {
     window.scrollTo(0, 0);
   };
 
+  const handleAddTag = (tagId: string) => {
+    updateFilters({ tagIds: [...filters.tagIds, tagId] });
+    // The card may be far down the page; show the updated filters and the top of the list
+    window.scrollTo(0, 0);
+  };
+
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
     window.scrollTo(0, 0);
@@ -130,7 +136,11 @@ function MyArticles() {
           </Box>
         )}
         {data && (
-          <ArticleListWithStatus articles={data.items} />
+          <ArticleListWithStatus
+            articles={data.items}
+            sort={filters.sort}
+            tagFilter={{ selectedIds: filters.tagIds, onAdd: handleAddTag }}
+          />
         )}
 
         {/* Pagination */}

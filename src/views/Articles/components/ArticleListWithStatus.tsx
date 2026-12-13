@@ -6,20 +6,22 @@ import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 
 import ArticleAdminMenu from "./ArticleAdminMenu";
-import ArticleCard from "./ArticleCard/ArticleCard";
+import ArticleCard, { type CardTagFilter } from "./ArticleCard/ArticleCard";
 import ArticleGrid from "./ArticleCard/ArticleGrid";
 import { articleApi } from "../../../services/article-api";
 import handleError from "../../../utils/handle-error";
 import { ErrorSnackbarContext } from "../../../contexts/ErrorSnackbarContext";
-import type { Article, ArticleStatus } from "../../../types/article";
+import type { Article, ArticleSort, ArticleStatus, ArticleView } from "../../../types/article";
 import type { ErrorResponse } from "../../../types/error-response";
 import type { ErrorSnackbarContextProps } from "../../../types/error-snackbar-context";
 
 type ArticleListWithStatusProps = {
-  articles: Array<Article>;
+  articles: Array<ArticleView>;
+  sort?: ArticleSort;
+  tagFilter?: CardTagFilter;
 }
 
-function ArticleListWithStatus({ articles }: ArticleListWithStatusProps) {
+function ArticleListWithStatus({ articles, sort, tagFilter }: ArticleListWithStatusProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
@@ -86,6 +88,8 @@ function ArticleListWithStatus({ articles }: ArticleListWithStatusProps) {
           key={article.id}
           article={article}
           to={getArticlePath(article)}
+          dateField={sort === "updated_desc" ? "updatedAt" : "createdAt"}
+          tagFilter={tagFilter}
           actions={
             <>
               {getStatusBadge(article.status)}
