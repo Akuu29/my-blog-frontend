@@ -74,7 +74,15 @@ function ArticleDescription({ scope = "public" }: ArticleProps) {
               scope={scope}
             />
           </Grid>
-          <Grid item xs={12}>
+          <Grid
+            item
+            xs={12}
+            sx={{
+              // Scroll wide tables on their own instead of widening the page
+              "& .wmde-markdown table": { display: "block", overflowX: "auto" },
+              "& .wmde-markdown th": { whiteSpace: "nowrap" },
+            }}
+          >
             <MarkdownPreview
               source={article.body}
               style={{
