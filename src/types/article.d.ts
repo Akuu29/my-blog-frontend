@@ -38,6 +38,8 @@ export type UpdateArticle = {
   categoryId: string | null;
 };
 
+export type ArticleSort = "created_desc" | "created_asc" | "updated_desc";
+
 export type ArticleFilter = {
   status?: ArticleStatus;
   categoryId?: string;
@@ -45,10 +47,12 @@ export type ArticleFilter = {
   userId?: string;
   // Articles with any of these tags (OR). Empty or omitted means no tag condition
   tagIds?: Array<string>;
+  // Omitted means created_desc
+  sort?: ArticleSort;
 };
 
-// Filters a reader can apply to an article list. Different kinds are combined with AND
-export type ArticleFilters = Pick<ArticleFilter, "categoryId" | "titleContains"> & {
+// Filters and sort order a reader can apply to an article list. Different kinds of filters are combined with AND
+export type ArticleFilters = Pick<ArticleFilter, "categoryId" | "titleContains" | "sort"> & {
   tagIds: Array<string>;
 };
 

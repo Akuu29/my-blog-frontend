@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import ActiveFilters from "./ActiveFilters";
 import CategoryChips from "./CategoryChips";
 import KeywordSearch from "./KeywordSearch";
+import SortSelect from "./SortSelect";
 import TagFilter from "./TagFilter";
 import type { ArticleFilters } from "../../../../types/article";
 
@@ -37,6 +38,7 @@ function ArticleFilterBar({ userId, filters, hasFilters, total, onChange, onClea
           selectedIds={filters.tagIds}
           onChange={(tagIds) => onChange({ tagIds })}
         />
+        <SortSelect sort={filters.sort} onChange={(sort) => onChange({ sort })} />
       </Box>
       {hasFilters && (
         <ActiveFilters userId={userId} filters={filters} total={total} onChange={onChange} onClear={onClear} />
