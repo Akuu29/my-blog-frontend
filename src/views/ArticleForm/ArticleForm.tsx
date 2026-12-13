@@ -192,6 +192,13 @@ function ArticleForm() {
     return Result.ok(null);
   };
 
+  // Articles are cached for up to 30 minutes, so have the pages showing this one fetch it again
+  const invalidateArticle = (articleId: string) => {
+    queryClient.invalidateQueries({ queryKey: ["articles", "detail", articleId] });
+    queryClient.invalidateQueries({ queryKey: ["articles", "list"] });
+    queryClient.invalidateQueries({ queryKey: ["articles", "calendar"] });
+  };
+
   const saveArticle = async (articleId: string, ArticleStatus: ArticleStatus) => {
     const getCategoryIdResult = await getCategoryId();
     if (getCategoryIdResult.isErr()) {
@@ -206,6 +213,8 @@ function ArticleForm() {
     const article = updateArticleResult.unwrap() as Article;
 
     const articleTagsResult = await attachTags(article.id, selectedTags);
+    // Even when attaching the tags failed, the article itself has been updated
+    invalidateArticle(article.id);
     if (articleTagsResult.isErr()) {
       return;
     }
