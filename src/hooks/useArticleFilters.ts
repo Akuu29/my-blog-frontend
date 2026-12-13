@@ -2,9 +2,10 @@ import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { DEFAULT_ARTICLE_SORT } from "../config/constants";
+import { FILTER_PARAM } from "../utils/article-filter-query";
 import type { ArticleFilters, ArticleSort } from "../types/article";
 
-const PARAM = { category: "category", keyword: "q", tags: "tags", sort: "sort", page: "page" } as const;
+const PARAM = { ...FILTER_PARAM, page: "page" } as const;
 
 const VALID_SORTS: Array<ArticleSort> = ["created_desc", "created_asc", "updated_desc"];
 

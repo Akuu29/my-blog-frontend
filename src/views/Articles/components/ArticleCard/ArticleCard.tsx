@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import PushPinIcon from "@mui/icons-material/PushPin";
 
 import ArticleExcerpt from "./ArticleExcerpt";
+import { categoryLabelSx, labelSx, tagLabelSx } from "../article-label-styles";
 import type { ArticleView } from "../../../../types/article";
 
 // Lets the reader filter the list by clicking a tag on a card
@@ -25,13 +26,6 @@ type ArticleCardProps = {
   // Owner-only controls (status badge, admin menu) shown at the top right
   actions?: React.ReactNode;
 };
-
-const labelSx = {
-  fontSize: "0.6875rem",
-  letterSpacing: ".06em",
-  textTransform: "uppercase",
-  lineHeight: 1.6,
-} as const;
 
 function ArticleCard({
   article, to, dateField = "createdAt", tagFilter, isPinned = false, actions,
@@ -60,17 +54,7 @@ function ArticleCard({
       {(category || isPinned || actions) && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 28 }}>
           {category && (
-            <Box
-              component="span"
-              sx={{
-                ...labelSx,
-                px: 0.75,
-                bgcolor: "background.band",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
+            <Box component="span" sx={categoryLabelSx}>
               {category.name}
             </Box>
           )}
@@ -89,9 +73,7 @@ function ArticleCard({
           {tags.map((tag) => {
             const isSelected = tagFilter?.selectedIds.includes(tag.id) ?? false;
             const tagSx = {
-              ...labelSx,
-              textTransform: "none",
-              wordBreak: "break-word",
+              ...tagLabelSx,
               color: isSelected ? "text.primary" : "text.secondary",
               fontWeight: isSelected ? 700 : 400,
             } as const;
