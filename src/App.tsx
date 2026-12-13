@@ -12,12 +12,14 @@ import { queryClient } from "./lib/query-client";
 import { idbPersister } from "./lib/query-persister";
 
 const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
+// Bump when the shape of cached API responses changes, to discard caches persisted by older builds
+const PERSIST_BUSTER = "article-view";
 
 function App() {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister: idbPersister, maxAge: PERSIST_MAX_AGE }}
+      persistOptions={{ persister: idbPersister, maxAge: PERSIST_MAX_AGE, buster: PERSIST_BUSTER }}
     >
       <ErrorSnackbarContextProvider>
         <UserStatusContextProvider>

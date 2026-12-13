@@ -15,7 +15,7 @@ import UserList from "./UserList";
 import { articleApi } from "../services/article-api";
 import { userApi } from "../services/user-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { Article } from "../types/article";
+import type { ArticleView } from "../types/article";
 import type { User } from "../types/user";
 import type { PagedBody } from "../types/paged-body";
 
@@ -40,7 +40,7 @@ function SearchResults() {
         { offset: (page - 1) * ARTICLES_PER_PAGE, perPage: ARTICLES_PER_PAGE },
       );
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: SEARCH_STALE_TIME,
     enabled: !!trimmedQuery,

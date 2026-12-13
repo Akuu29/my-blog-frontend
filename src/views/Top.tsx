@@ -16,7 +16,7 @@ import PageLayout from "../components/layout/PageLayout";
 import { articleApi } from "../services/article-api";
 import { RECENT_ARTICLES_COUNT } from "../config/constants";
 import { FONT_FAMILY } from "../theme/fonts";
-import type { Article } from "../types/article";
+import type { ArticleView } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 
 const ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
@@ -32,7 +32,7 @@ function Top() {
         { offset: 0, perPage: RECENT_ARTICLES_COUNT },
       );
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: ARTICLES_STALE_TIME,
   });

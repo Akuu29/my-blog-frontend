@@ -4,7 +4,7 @@ import { articleApi } from "../services/article-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
 import type { ArticleFilter } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
-import type { Article } from "../types/article";
+import type { ArticleView } from "../types/article";
 
 const ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
 
@@ -19,7 +19,7 @@ export function useArticles(filter: ArticleFilter, page: number) {
     queryFn: async () => {
       const result = await articleApi.all(filter, { offset, perPage });
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: ARTICLES_STALE_TIME,
   });
@@ -31,7 +31,7 @@ export function useArticles(filter: ArticleFilter, page: number) {
       queryFn: async () => {
         const result = await articleApi.all(filter, { offset: offset + perPage, perPage });
         if (result.isErr()) throw result.unwrap();
-        return result.unwrap() as PagedBody<Article>;
+        return result.unwrap() as PagedBody<ArticleView>;
       },
       staleTime: ARTICLES_STALE_TIME,
     });

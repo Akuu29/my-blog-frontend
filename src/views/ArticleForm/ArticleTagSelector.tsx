@@ -15,24 +15,24 @@ import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import type { Tag } from "../../types/tag";
+import type { ArticleTag } from "../../types/article";
 
 type ArticleTagSelectorProps = {
-  existingTags: Array<Tag>;
-  selectedTags: Array<Tag>;
-  setSelectedTags: (selectedTags: Array<Tag>) => void;
+  existingTags: Array<ArticleTag>;
+  selectedTags: Array<ArticleTag>;
+  setSelectedTags: (selectedTags: Array<ArticleTag>) => void;
 }
 
 function ArticleTagSelector({ existingTags, selectedTags, setSelectedTags }: ArticleTagSelectorProps) {
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const [popoverAnchorEl, setPopoverAnchorEl] = useState<null | HTMLElement>(null);
 
-  const onClickTagItem = (tag: Tag) => {
+  const onClickTagItem = (tag: ArticleTag) => {
     setSelectedTags([...selectedTags, tag]);
     setMenuAnchorEl(null);
   };
 
-  const onRemoveTag = (tag: Tag) => {
+  const onRemoveTag = (tag: ArticleTag) => {
     setSelectedTags(selectedTags.filter((t) => t.id !== tag.id));
   };
 

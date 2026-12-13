@@ -22,10 +22,6 @@ export class TagApi {
   async delete(tag_id: string): Promise<Result<null, ErrorResponse>> {
     return this.http.delete(`/tags/${tag_id}`);
   }
-
-  async findTagsByArticleId(articleId: string): Promise<Result<Array<Tag>, ErrorResponse>> {
-    return this.http.get(`/tags/article/${articleId}`);
-  }
 }
 
 export const tagApi = new TagApi(httpClient);

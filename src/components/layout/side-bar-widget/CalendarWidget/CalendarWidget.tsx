@@ -9,7 +9,7 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Link from "@mui/material/Link";
 
 import { articleApi } from "../../../../services/article-api";
-import type { Article } from "../../../../types/article";
+import type { ArticleView } from "../../../../types/article";
 import type { PagedBody } from "../../../../types/paged-body";
 
 const CALENDAR_STALE_TIME = 30 * 60 * 1000; // 30 min
@@ -30,7 +30,7 @@ function CalendarWidget({ userId }: CalendarWidgetProps) {
     queryFn: async () => {
       const result = await articleApi.all({ status: "published", userId });
       if (result.isErr()) throw result.unwrap();
-      return (result.unwrap() as PagedBody<Article>).items;
+      return (result.unwrap() as PagedBody<ArticleView>).items;
     },
     staleTime: CALENDAR_STALE_TIME,
     gcTime: CALENDAR_GC_TIME,
@@ -38,7 +38,7 @@ function CalendarWidget({ userId }: CalendarWidgetProps) {
   });
 
   const articlesByDate = useMemo(() => {
-    const grouped: { [year: string]: { [month: string]: Article[] } } = {};
+    const grouped: { [year: string]: { [month: string]: ArticleView[] } } = {};
     (data ?? []).forEach(article => {
       const date = new Date(article.createdAt);
       const year = date.getFullYear().toString();
