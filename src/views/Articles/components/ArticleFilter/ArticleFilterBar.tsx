@@ -1,8 +1,10 @@
+import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 
 import ActiveFilters from "./ActiveFilters";
 import CategoryChips from "./CategoryChips";
 import KeywordSearch from "./KeywordSearch";
+import TagFilter from "./TagFilter";
 import type { ArticleFilters } from "../../../../types/article";
 
 type ArticleFilterBarProps = {
@@ -19,17 +21,23 @@ type ArticleFilterBarProps = {
 // Filter area above the article grid, shared by the user and own article lists
 function ArticleFilterBar({ userId, filters, hasFilters, total, onChange, onClear }: ArticleFilterBarProps) {
   return (
-    // useFlexGap: the default spacing would override the negative margin of CategoryChips
-    <Stack spacing={2} useFlexGap>
+    <Stack spacing={2}>
       <CategoryChips
         userId={userId}
         selectedId={filters.categoryId}
         onSelect={(categoryId) => onChange({ categoryId })}
       />
-      <KeywordSearch
-        keyword={filters.titleContains}
-        onSearch={(titleContains) => onChange({ titleContains })}
-      />
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        <KeywordSearch
+          keyword={filters.titleContains}
+          onSearch={(titleContains) => onChange({ titleContains })}
+        />
+        <TagFilter
+          userId={userId}
+          selectedIds={filters.tagIds}
+          onChange={(tagIds) => onChange({ tagIds })}
+        />
+      </Box>
       {hasFilters && (
         <ActiveFilters userId={userId} filters={filters} total={total} onChange={onChange} onClear={onClear} />
       )}
