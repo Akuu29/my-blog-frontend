@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -7,16 +7,18 @@ import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import PageHeaderBand from "../../../components/layout/PageHeaderBand";
+import ActiveFilters from "../components/ArticleFilter/ActiveFilters";
 import ArticleList from "../components/ArticleList";
 import { userApi } from "../../../services/user-api";
+import { useArticleFilters } from "../../../hooks/useArticleFilters";
 import { useUserArticles } from "../../../hooks/useUserArticles";
 import { ARTICLES_PER_PAGE } from "../../../config/constants";
 import { PAGE_PADDING_X } from "../../../theme/layout";
 import { formatArticleCount } from "../../../utils/format-article-count";
+import type { ArticleFilters } from "../../../types/article";
 
-// Placeholder until U5: tag IDs will come from the URL filter state (the sidebar tag widget is removed).
-// Kept as a constant so useUserArticles gets a stable reference across renders.
-const NO_TAG_IDS: Array<string> = [];
+// Constant so that useUserArticles gets a stable reference across renders
+const NO_FILTERS: ArticleFilters = { tagIds: [] };
 
 function ArticlesByUser() {
   const navigate = useNavigate();
@@ -27,11 +29,12 @@ function ArticlesByUser() {
   const userId = userIdFromParams ?? "";
   const [userName, setUserName] = useState<string | undefined>(userNameFromState);
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const rawPage = Number(searchParams.get("page") ?? "1");
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const { filters, hasFilters, page, updateFilters, clearFilters, setPage } = useArticleFilters();
 
-  const { data, isPending, isError } = useUserArticles(userId, NO_TAG_IDS, page);
+  const { data, isPending, isError } = useUserArticles(userId, filters, page);
+  // The header band always shows the unfiltered count
+  const { data: unfilteredData } = useUserArticles(userId, NO_FILTERS, 1, hasFilters);
+  const headerTotal = hasFilters ? unfilteredData?.total : data?.total;
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ function ArticlesByUser() {
   }, [userId, navigate]);
 
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
-    setSearchParams({ page: String(value) });
+    setPage(value);
     window.scrollTo(0, 0);
   };
 
@@ -58,10 +61,20 @@ function ArticlesByUser() {
     <>
       <PageHeaderBand
         title={userName}
-        subtitle={data ? formatArticleCount(data.total) : undefined}
+        subtitle={headerTotal !== undefined ? formatArticleCount(headerTotal) : undefined}
       />
 
       <Stack spacing={3} sx={{ px: PAGE_PADDING_X, py: { xs: 3, md: 4 } }}>
+        {hasFilters && (
+          <ActiveFilters
+            userId={userId}
+            filters={filters}
+            total={data?.total}
+            onChange={updateFilters}
+            onClear={clearFilters}
+          />
+        )}
+
         {isPending && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
             <CircularProgress />
@@ -72,7 +85,12 @@ function ArticlesByUser() {
             <Typography color="error">記事の取得に失敗しました。</Typography>
           </Box>
         )}
-        {data && <ArticleList articles={data.items} userId={userId} />}
+        {data && data.items.length > 0 && <ArticleList articles={data.items} userId={userId} />}
+        {data && data.items.length === 0 && (
+          <Box sx={{ textAlign: "center", py: 4 }}>
+            <Typography color="text.secondary">No articles found.</Typography>
+          </Box>
+        )}
 
         {totalPages > 1 && (
           <Box sx={{ display: "flex", justifyContent: "center" }}>

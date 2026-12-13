@@ -47,6 +47,11 @@ export type ArticleFilter = {
   tagIds?: Array<string>;
 };
 
+// Filters a reader can apply to an article list. Different kinds are combined with AND
+export type ArticleFilters = Pick<ArticleFilter, "categoryId" | "titleContains"> & {
+  tagIds: Array<string>;
+};
+
 // /me endpoints always use the signed-in user, so userId is not sent
 export type MyArticleFilter = Omit<ArticleFilter, "userId">;
 

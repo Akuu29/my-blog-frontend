@@ -11,20 +11,21 @@ import CircularProgress from "@mui/material/CircularProgress";
 import AddIcon from "@mui/icons-material/Add";
 
 import PageHeaderBand from "../components/layout/PageHeaderBand";
+import ActiveFilters from "./Articles/components/ArticleFilter/ActiveFilters";
 import ArticleListWithStatus from "./Articles/components/ArticleListWithStatus";
+import { useArticleFilters } from "../hooks/useArticleFilters";
 import { useMyArticles } from "../hooks/useMyArticles";
 import { UserStatusContext } from "../contexts/UserStatusContext";
 import { ARTICLES_PER_PAGE } from "../config/constants";
 import { PAGE_PADDING_X } from "../theme/layout";
 import { formatArticleCount } from "../utils/format-article-count";
-import type { ArticleStatus } from "../types/article";
+import type { ArticleFilters } from "../types/article";
 import type { UserStatusContextProps } from "../types/user-status-context";
 
 const VALID_TABS: MyArticlesTab[] = ["published", "private"];
 
-// Placeholder until U5: tag IDs will come from the URL filter state (the sidebar tag widget is removed).
-// Kept as a constant so useMyArticles gets a stable reference across renders.
-const NO_TAG_IDS: Array<string> = [];
+// Constant so that useMyArticles gets a stable reference across renders
+const NO_FILTERS: ArticleFilters = { tagIds: [] };
 
 type MyArticlesTab = "published" | "private";
 
@@ -35,26 +36,29 @@ function MyArticles() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get("tab") ?? "published";
   const currentTab: MyArticlesTab = VALID_TABS.includes(rawTab as MyArticlesTab) ? rawTab as MyArticlesTab : "published";
-  const rawPage = Number(searchParams.get("page") ?? "1");
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const { filters, hasFilters, page, updateFilters, clearFilters, setPage } = useArticleFilters();
 
   const userId = userStatus.currentUserId ?? "";
   const { data, isPending, isError } = useMyArticles(
-    currentTab as ArticleStatus,
-    NO_TAG_IDS,
+    currentTab,
+    filters,
     page,
     !!userId,
   );
+  // The header band always shows the unfiltered count
+  const { data: unfilteredData } = useMyArticles(currentTab, NO_FILTERS, 1, hasFilters && !!userId);
+  const headerTotal = hasFilters ? unfilteredData?.total : data?.total;
 
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: MyArticlesTab) => {
+    // Filters are not carried over to the other tab
     setSearchParams({ tab: newValue, page: "1" });
     window.scrollTo(0, 0);
   };
 
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
-    setSearchParams({ tab: currentTab, page: String(value) });
+    setPage(value);
     window.scrollTo(0, 0);
   };
 
@@ -76,7 +80,7 @@ function MyArticles() {
     <>
       <PageHeaderBand
         title="My Articles"
-        subtitle={data ? formatArticleCount(data.total) : undefined}
+        subtitle={headerTotal !== undefined ? formatArticleCount(headerTotal) : undefined}
         actions={
           <Button
             variant="outlined"
@@ -104,6 +108,16 @@ function MyArticles() {
             <Tab label="Private" value="private" />
           </Tabs>
         </Box>
+
+        {hasFilters && (
+          <ActiveFilters
+            userId={userId}
+            filters={filters}
+            total={data?.total}
+            onChange={updateFilters}
+            onClear={clearFilters}
+          />
+        )}
 
         {/* Article list */}
         {isPending && (

@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { myArticleApi } from "../services/article-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { ArticleStatus } from "../types/article";
-import type { ArticleView } from "../types/article";
+import type { ArticleFilters, ArticleStatus, ArticleView } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 
 const MY_ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
@@ -11,7 +10,7 @@ const MY_ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
 // The signed-in user's own articles (/me/articles) in any status
 export function useMyArticles(
   status: ArticleStatus,
-  tagIds: string[],
+  filters: ArticleFilters,
   page: number,
   enabled = true,
 ) {
@@ -21,10 +20,10 @@ export function useMyArticles(
   const offset = (safePage - 1) * perPage;
 
   const query = useQuery({
-    queryKey: ["articles", "list", { scope: "own", status, tagIds, page: safePage, perPage }],
+    queryKey: ["articles", "list", { scope: "own", status, ...filters, page: safePage, perPage }],
     queryFn: async () => {
       const result = await myArticleApi.all(
-        { status, tagIds },
+        { status, ...filters },
         { offset, perPage },
       );
       if (result.isErr()) throw result.unwrap();
@@ -37,10 +36,10 @@ export function useMyArticles(
   useEffect(() => {
     if (!query.data?.hasNext) return;
     queryClient.prefetchQuery({
-      queryKey: ["articles", "list", { scope: "own", status, tagIds, page: safePage + 1, perPage }],
+      queryKey: ["articles", "list", { scope: "own", status, ...filters, page: safePage + 1, perPage }],
       queryFn: async () => {
         const result = await myArticleApi.all(
-          { status, tagIds },
+          { status, ...filters },
           { offset: offset + perPage, perPage },
         );
         if (result.isErr()) throw result.unwrap();
@@ -48,7 +47,7 @@ export function useMyArticles(
       },
       staleTime: MY_ARTICLES_STALE_TIME,
     });
-  }, [safePage, query.data?.hasNext, queryClient, status, tagIds, offset, perPage]);
+  }, [safePage, query.data?.hasNext, queryClient, status, filters, offset, perPage]);
 
   return query;
 }
