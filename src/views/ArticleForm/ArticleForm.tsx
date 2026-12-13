@@ -1,5 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { ThemeProvider } from "@emotion/react";
 import { createTheme } from "@mui/material/styles";
 import MDEditor, { commands } from "@uiw/react-md-editor";
@@ -37,6 +38,7 @@ const theme = createTheme({
 
 function ArticleForm() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const userStatus = useContext(UserStatusContext) as UserStatusContextProps;
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
   const openSnackbarRef = useRef(openSnackbar);
@@ -194,6 +196,13 @@ function ArticleForm() {
     return Result.ok(null);
   };
 
+  // Articles are cached for up to 30 minutes, so have the pages showing this one fetch it again
+  const invalidateArticle = (articleId: string) => {
+    queryClient.invalidateQueries({ queryKey: ["articles", "detail", articleId] });
+    queryClient.invalidateQueries({ queryKey: ["articles", "list"] });
+    queryClient.invalidateQueries({ queryKey: ["articles", "calendar"] });
+  };
+
   const saveArticle = async (articleId: string, ArticleStatus: ArticleStatus) => {
     const getCategoryIdResult = await getCategoryId();
     if (getCategoryIdResult.isErr()) {
@@ -208,6 +217,8 @@ function ArticleForm() {
     const article = updateArticleResult.unwrap() as Article;
 
     const articleTagsResult = await attachTags(article.id, selectedTags);
+    // Even when attaching the tags failed, the article itself has been updated
+    invalidateArticle(article.id);
     if (articleTagsResult.isErr()) {
       return;
     }
