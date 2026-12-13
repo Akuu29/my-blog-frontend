@@ -196,7 +196,6 @@ function ArticleForm() {
   const invalidateArticle = (articleId: string) => {
     queryClient.invalidateQueries({ queryKey: ["articles", "detail", articleId] });
     queryClient.invalidateQueries({ queryKey: ["articles", "list"] });
-    queryClient.invalidateQueries({ queryKey: ["articles", "calendar"] });
   };
 
   const saveArticle = async (articleId: string, ArticleStatus: ArticleStatus) => {

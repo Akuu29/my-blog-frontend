@@ -1,35 +1,37 @@
-import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 
+import { PAGE_PADDING_X } from "../../theme/layout";
+
+const SIDE_BAR_WIDTH_PX = 240;
+
 type PageLayoutProps = {
+  // Sticks to the left of the content on md and up, and comes before it on narrower screens
   leftSideBar?: React.ReactNode;
-  rightSideBar?: React.ReactNode;
   children: React.ReactNode;
 };
 
-function PageLayout({ leftSideBar, rightSideBar, children }: PageLayoutProps) {
+function PageLayout({ leftSideBar, children }: PageLayoutProps) {
   return (
-    <Grid container spacing={2} sx={{ p: 2 }}>
+    <Box
+      sx={{
+        display: "grid",
+        // minmax(0, ...) keeps wide content such as code blocks from stretching the column
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          ...(leftSideBar && { md: `${SIDE_BAR_WIDTH_PX}px minmax(0, 1fr)` }),
+        },
+        columnGap: 4,
+        px: PAGE_PADDING_X,
+        py: { xs: 2, md: 4 },
+      }}
+    >
       {leftSideBar && (
-        <Grid item xs={12} md={2.5}>
-          <Box sx={{ position: "sticky", top: 16 }}>
-            {leftSideBar}
-          </Box>
-        </Grid>
+        <Box component="aside">
+          <Box sx={{ position: { md: "sticky" }, top: 16 }}>{leftSideBar}</Box>
+        </Box>
       )}
-      <Grid item
-        xs={12}
-        md={leftSideBar && rightSideBar ? 7 : (leftSideBar || rightSideBar ? 9.5 : 12)}>
-        {children}
-      </Grid>
-      {rightSideBar && (
-        <Grid item xs={12} md={2.5}>
-          <Box sx={{ position: "sticky", top: 16 }}>
-            {rightSideBar}
-          </Box>
-        </Grid>
-      )}
-    </Grid>
+      <Box>{children}</Box>
+    </Box>
   );
 }
 

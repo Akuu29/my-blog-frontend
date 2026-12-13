@@ -16,81 +16,80 @@ import ArticleSummarySection from "./ArticleSummary/ArticleSummarySection";
 import { FONT_FAMILY } from "../../../theme/fonts";
 import type { ArticleScope } from "../../../types/article";
 
+// Keeps lines readable on wide screens
+const BODY_MAX_WIDTH_PX = 800;
+
 type ArticleProps = {
-  leftSideBar?: React.ReactNode;
-  rightSideBar?: React.ReactNode;
   // "own" reads the signed-in user's article through /me (needed for private / draft articles)
   scope?: ArticleScope;
 };
 
-function ArticleDescription({ leftSideBar, rightSideBar, scope = "public" }: ArticleProps) {
+function ArticleDescription({ scope = "public" }: ArticleProps) {
   const { articleId } = useParams<{ articleId: string }>();
   const { data: article, isPending, isError } = useArticle(articleId ?? "", scope);
   const userStatusContext = useContext(UserStatusContext);
   const isOwner = !!userStatusContext?.currentUserId && userStatusContext.currentUserId === article?.userId;
 
   return (
-    <Grid container>
-      <PageLayout leftSideBar={leftSideBar} rightSideBar={rightSideBar}>
-        {isPending && (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <CircularProgress />
-          </Box>
-        )}
-        {isError && (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <Typography color="error">記事の取得に失敗しました。</Typography>
-          </Box>
-        )}
-        {article && (
-          <Grid container spacing={1} alignItems={"flex-end"} sx={{ padding: 2 }}>
-            <Grid item xs={12}>
-              <ArticleLabelLinks article={article} scope={scope} />
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="articleTitle" component="h1" sx={{ fontSize: { xs: "1.75rem", md: "2.25rem" } }}>
-                {article.title}
+    <PageLayout leftSideBar={<>{/* Reserved for the table of contents (U10d) */}</>}>
+      {isPending && (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+          <CircularProgress />
+        </Box>
+      )}
+      {isError && (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+          <Typography color="error">記事の取得に失敗しました。</Typography>
+        </Box>
+      )}
+      {article && (
+        <Grid container spacing={1} alignItems={"flex-end"} sx={{ maxWidth: BODY_MAX_WIDTH_PX }}>
+          <Grid item xs={12}>
+            <ArticleLabelLinks article={article} scope={scope} />
+          </Grid>
+          <Grid item xs={12}>
+            <Typography variant="articleTitle" component="h1" sx={{ fontSize: { xs: "1.75rem", md: "2.25rem" } }}>
+              {article.title}
+            </Typography>
+          </Grid>
+          {article.createdAt && (
+            <Grid item xs={6}>
+              <Typography variant="body1" color="text.secondary">
+                created: {format(article.createdAt, "MMMM dd, yyyy")}
               </Typography>
             </Grid>
-            {article.createdAt && (
-              <Grid item xs={6}>
-                <Typography variant="body1" color="text.secondary">
-                  created: {format(article.createdAt, "MMMM dd, yyyy")}
-                </Typography>
-              </Grid>
-            )}
-            {article.updatedAt !== article.createdAt && (
-              <Grid item xs={12}>
-                <Typography variant="body1" color="text.secondary">
-                  updated: {format(article.updatedAt, "MMMM dd, yyyy")}
-                </Typography>
-              </Grid>
-            )}
-            <Grid item xs={12} sx={{ my: 2 }}>
-              <ArticleSummarySection
-                articleId={article.id}
-                articleStatus={article.status}
-                isOwner={isOwner}
-                scope={scope}
-              />
-            </Grid>
+          )}
+          {article.updatedAt !== article.createdAt && (
             <Grid item xs={12}>
-              <MarkdownPreview
-                source={article.body}
-                style={{
-                  backgroundColor: "transparent",
-                  color: "inherit",
-                  fontFamily: FONT_FAMILY.article,
-                }}
-                wrapperElement={{ "data-color-mode": "light" }}
-                skipHtml={true}
-                rehypePlugins={[rehypeSanitize]}
-              />
+              <Typography variant="body1" color="text.secondary">
+                updated: {format(article.updatedAt, "MMMM dd, yyyy")}
+              </Typography>
             </Grid>
+          )}
+          <Grid item xs={12} sx={{ my: 2 }}>
+            <ArticleSummarySection
+              articleId={article.id}
+              articleStatus={article.status}
+              isOwner={isOwner}
+              scope={scope}
+            />
           </Grid>
-        )}
-      </PageLayout>
-    </Grid>
+          <Grid item xs={12}>
+            <MarkdownPreview
+              source={article.body}
+              style={{
+                backgroundColor: "transparent",
+                color: "inherit",
+                fontFamily: FONT_FAMILY.article,
+              }}
+              wrapperElement={{ "data-color-mode": "light" }}
+              skipHtml={true}
+              rehypePlugins={[rehypeSanitize]}
+            />
+          </Grid>
+        </Grid>
+      )}
+    </PageLayout>
   );
 }
 

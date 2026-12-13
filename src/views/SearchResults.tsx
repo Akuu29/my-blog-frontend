@@ -2,7 +2,6 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
 import Alert from "@mui/material/Alert";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
@@ -153,11 +152,8 @@ function SearchResults() {
   };
 
   return (
-    <PageLayout
-      leftSideBar={<Stack spacing={1} />}
-      rightSideBar={<Stack spacing={1} />}
-    >
-      <Box sx={{ py: 2 }}>
+    <PageLayout>
+      <Box>
         {/* Search Header */}
         <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: "bold" }}>
           Search Results

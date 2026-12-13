@@ -1,5 +1,4 @@
 import { useSearchParams } from "react-router-dom";
-import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -24,23 +23,8 @@ function Articles() {
     window.scrollTo(0, 0);
   };
 
-  const leftSideBar = (
-    <Stack spacing={1}>
-      {/* TODO */}
-    </Stack>
-  );
-
-  const rightSideBar = (
-    <Stack spacing={1}>
-      {/* TODO */}
-    </Stack>
-  );
-
   return (
-    <PageLayout
-      leftSideBar={leftSideBar}
-      rightSideBar={rightSideBar}
-    >
+    <PageLayout>
       {isPending && (
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
           <CircularProgress />
@@ -53,11 +37,9 @@ function Articles() {
       )}
       {data && (
         <>
-          <Stack spacing={2} sx={{ margin: 5 }}>
-            <ArticleList articles={data.items} />
-          </Stack>
+          <ArticleList articles={data.items} />
           {totalPages > 1 && (
-            <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
               <Pagination
                 count={totalPages}
                 page={page}
