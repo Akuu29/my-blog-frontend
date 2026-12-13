@@ -2,8 +2,6 @@ import Box from "@mui/material/Box";
 
 import { PAGE_PADDING_X } from "../../theme/layout";
 
-const SIDE_BAR_WIDTH_PX = 240;
-
 type PageLayoutProps = {
   // Sticks to the left of the content on md and up, and comes before it on narrower screens
   leftSideBar?: React.ReactNode;
@@ -15,10 +13,11 @@ function PageLayout({ leftSideBar, children }: PageLayoutProps) {
     <Box
       sx={{
         display: "grid",
-        // minmax(0, ...) keeps wide content such as code blocks from stretching the column
+        // minmax(0, ...) keeps wide content such as code blocks from stretching the column.
+        // With a sidebar the columns are 2:6:2; the empty right one keeps the content centered
         gridTemplateColumns: {
           xs: "minmax(0, 1fr)",
-          ...(leftSideBar && { md: `${SIDE_BAR_WIDTH_PX}px minmax(0, 1fr)` }),
+          ...(leftSideBar && { md: "minmax(0, 2fr) minmax(0, 6fr) minmax(0, 2fr)" }),
         },
         columnGap: 4,
         px: PAGE_PADDING_X,

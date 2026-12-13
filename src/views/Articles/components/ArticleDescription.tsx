@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { format } from "date-fns";
 import MarkdownPreview from "@uiw/react-markdown-preview";
@@ -13,15 +13,23 @@ import { useArticle } from "../../../hooks/useArticle";
 import { UserStatusContext } from "../../../contexts/UserStatusContext";
 import ArticleLabelLinks from "./ArticleLabelLinks";
 import ArticleSummarySection from "./ArticleSummary/ArticleSummarySection";
+import { InlineTableOfContents, SideTableOfContents } from "./TableOfContents/TableOfContents";
+import { useArticleHeadings } from "./TableOfContents/useArticleHeadings";
 import { FONT_FAMILY } from "../../../theme/fonts";
 import type { ArticleScope } from "../../../types/article";
-
-// Keeps lines readable on wide screens
-const BODY_MAX_WIDTH_PX = 800;
 
 type ArticleProps = {
   // "own" reads the signed-in user's article through /me (needed for private / draft articles)
   scope?: ArticleScope;
+};
+
+const getHashId = () => {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    // Malformed percent-encoding in the URL
+    return "";
+  }
 };
 
 function ArticleDescription({ scope = "public" }: ArticleProps) {
@@ -30,8 +38,18 @@ function ArticleDescription({ scope = "public" }: ArticleProps) {
   const userStatusContext = useContext(UserStatusContext);
   const isOwner = !!userStatusContext?.currentUserId && userStatusContext.currentUserId === article?.userId;
 
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const headings = useArticleHeadings(bodyRef, article?.body);
+
+  // Opened with a link to a heading: the browser looked for it before the article was loaded
+  const isBodyReady = headings.length > 0;
+  useEffect(() => {
+    const headingId = getHashId();
+    if (isBodyReady && headingId) document.getElementById(headingId)?.scrollIntoView();
+  }, [isBodyReady, articleId]);
+
   return (
-    <PageLayout leftSideBar={<>{/* Reserved for the table of contents (U10d) */}</>}>
+    <PageLayout leftSideBar={<SideTableOfContents headings={headings} />}>
       {isPending && (
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
           <CircularProgress />
@@ -43,7 +61,7 @@ function ArticleDescription({ scope = "public" }: ArticleProps) {
         </Box>
       )}
       {article && (
-        <Grid container spacing={1} alignItems={"flex-end"} sx={{ maxWidth: BODY_MAX_WIDTH_PX }}>
+        <Grid container spacing={1} alignItems={"flex-end"}>
           <Grid item xs={12}>
             <ArticleLabelLinks article={article} scope={scope} />
           </Grid>
@@ -74,13 +92,19 @@ function ArticleDescription({ scope = "public" }: ArticleProps) {
               scope={scope}
             />
           </Grid>
+          <Grid item xs={12} sx={{ display: { md: "none" } }}>
+            <InlineTableOfContents headings={headings} />
+          </Grid>
           <Grid
             item
             xs={12}
+            ref={bodyRef}
             sx={{
               // Scroll wide tables on their own instead of widening the page
               "& .wmde-markdown table": { display: "block", overflowX: "auto" },
-              "& .wmde-markdown th": { whiteSpace: "nowrap" },
+              "& .wmde-markdown th": { whiteSpace: { xs: "nowrap", md: "normal" } },
+              // Space above a heading opened from the table of contents
+              "& :is(h2, h3)": { scrollMarginTop: 16 },
             }}
           >
             <MarkdownPreview
