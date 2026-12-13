@@ -22,15 +22,10 @@ export function useUserArticles(
   const query = useQuery({
     queryKey: ["articles", "list", { status, userId, tagIds, page: safePage, perPage }],
     queryFn: async () => {
-      const result = tagIds.length > 0
-        ? await articleApi.findByTag(
-          { tagIds, userId, articleStatus: status },
-          { offset, perPage },
-        )
-        : await articleApi.all(
-          { status, userId },
-          { offset, perPage },
-        );
+      const result = await articleApi.all(
+        { status, userId, tagIds },
+        { offset, perPage },
+      );
       if (result.isErr()) throw result.unwrap();
       return result.unwrap() as PagedBody<Article>;
     },
@@ -43,15 +38,10 @@ export function useUserArticles(
     queryClient.prefetchQuery({
       queryKey: ["articles", "list", { status, userId, tagIds, page: safePage + 1, perPage }],
       queryFn: async () => {
-        const result = tagIds.length > 0
-          ? await articleApi.findByTag(
-            { tagIds, userId, articleStatus: status },
-            { offset: offset + perPage, perPage },
-          )
-          : await articleApi.all(
-            { status, userId },
-            { offset: offset + perPage, perPage },
-          );
+        const result = await articleApi.all(
+          { status, userId, tagIds },
+          { offset: offset + perPage, perPage },
+        );
         if (result.isErr()) throw result.unwrap();
         return result.unwrap() as PagedBody<Article>;
       },

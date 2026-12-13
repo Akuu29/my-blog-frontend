@@ -6,9 +6,7 @@ import type {
   ArticleFilter,
   NewArticle,
   UpdateArticle,
-  ArticlesByTagFilter,
   MyArticleFilter,
-  MyArticlesByTagFilter,
 } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 import type { Pagination } from "../types/pagination";
@@ -42,13 +40,6 @@ export class ArticleApi {
   async delete(articleId: string): Promise<Result<null, ErrorResponse>> {
     return this.http.delete(`/articles/${articleId}`);
   }
-
-  async findByTag(filter: ArticlesByTagFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
-    return this.http.get(
-      "/articles/tags",
-      { params: { ...(pagination ?? {}), ...filter } }
-    );
-  }
 }
 
 // The signed-in user's own articles in any status. The access token is attached by the service worker.
@@ -64,13 +55,6 @@ export class MyArticleApi {
 
   async find(articleId: string): Promise<Result<Article, ErrorResponse>> {
     return this.http.get(`/me/articles/${articleId}`);
-  }
-
-  async findByTag(filter: MyArticlesByTagFilter, pagination?: Pagination): Promise<Result<PagedBody<Article>, ErrorResponse>> {
-    return this.http.get(
-      "/me/articles/tags",
-      { params: { ...(pagination ?? {}), ...filter } }
-    );
   }
 }
 

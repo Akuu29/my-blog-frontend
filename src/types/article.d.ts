@@ -30,6 +30,8 @@ export type ArticleFilter = {
   categoryId?: string;
   titleContains?: string;
   userId?: string;
+  // Articles with any of these tags (OR). Empty or omitted means no tag condition
+  tagIds?: Array<string>;
 };
 
 // /me endpoints always use the signed-in user, so userId is not sent
@@ -38,11 +40,3 @@ export type MyArticleFilter = Omit<ArticleFilter, "userId">;
 // Which API an article is fetched from:
 // "public" = /articles (published only), "own" = /me/articles (the signed-in user's articles in any status)
 export type ArticleScope = "public" | "own";
-
-export type ArticlesByTagFilter = {
-  tagIds: Array<string>;
-  userId?: string;
-  articleStatus?: ArticleStatus;
-};
-
-export type MyArticlesByTagFilter = Omit<ArticlesByTagFilter, "userId">;
