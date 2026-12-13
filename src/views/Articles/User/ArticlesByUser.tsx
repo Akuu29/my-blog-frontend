@@ -7,7 +7,7 @@ import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import PageHeaderBand from "../../../components/layout/PageHeaderBand";
-import ActiveFilters from "../components/ArticleFilter/ActiveFilters";
+import ArticleFilterBar from "../components/ArticleFilter/ArticleFilterBar";
 import ArticleList from "../components/ArticleList";
 import { userApi } from "../../../services/user-api";
 import { useArticleFilters } from "../../../hooks/useArticleFilters";
@@ -65,15 +65,14 @@ function ArticlesByUser() {
       />
 
       <Stack spacing={3} sx={{ px: PAGE_PADDING_X, py: { xs: 3, md: 4 } }}>
-        {hasFilters && (
-          <ActiveFilters
-            userId={userId}
-            filters={filters}
-            total={data?.total}
-            onChange={updateFilters}
-            onClear={clearFilters}
-          />
-        )}
+        <ArticleFilterBar
+          userId={userId}
+          filters={filters}
+          hasFilters={hasFilters}
+          total={data?.total}
+          onChange={updateFilters}
+          onClear={clearFilters}
+        />
 
         {isPending && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>

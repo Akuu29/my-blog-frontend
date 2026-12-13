@@ -11,7 +11,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import AddIcon from "@mui/icons-material/Add";
 
 import PageHeaderBand from "../components/layout/PageHeaderBand";
-import ActiveFilters from "./Articles/components/ArticleFilter/ActiveFilters";
+import ArticleFilterBar from "./Articles/components/ArticleFilter/ArticleFilterBar";
 import ArticleListWithStatus from "./Articles/components/ArticleListWithStatus";
 import { useArticleFilters } from "../hooks/useArticleFilters";
 import { useMyArticles } from "../hooks/useMyArticles";
@@ -109,15 +109,14 @@ function MyArticles() {
           </Tabs>
         </Box>
 
-        {hasFilters && (
-          <ActiveFilters
-            userId={userId}
-            filters={filters}
-            total={data?.total}
-            onChange={updateFilters}
-            onClear={clearFilters}
-          />
-        )}
+        <ArticleFilterBar
+          userId={userId}
+          filters={filters}
+          hasFilters={hasFilters}
+          total={data?.total}
+          onChange={updateFilters}
+          onClear={clearFilters}
+        />
 
         {/* Article list */}
         {isPending && (

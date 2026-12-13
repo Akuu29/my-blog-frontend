@@ -1,5 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import MDEditor, { commands } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import Stack from "@mui/material/Stack";
@@ -30,6 +31,7 @@ import type { UserStatusContextProps } from "../../types/user-status-context";
 
 function ArticleForm() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const userStatus = useContext(UserStatusContext) as UserStatusContextProps;
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
   const openSnackbarRef = useRef(openSnackbar);
@@ -149,6 +151,9 @@ function ArticleForm() {
         handleError(result.unwrap(), navigate, openSnackbar, "top", "center");
         return Result.err(null);
       }
+
+      // Show the new category in the filter of the article lists
+      queryClient.invalidateQueries({ queryKey: ["categories", "list"] });
 
       const category = result.unwrap() as Category;
       return Result.ok(category.id);
