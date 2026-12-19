@@ -1,4 +1,4 @@
-import { useEffect, useContext } from "react";
+import { useEffect, useContext, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -9,10 +9,12 @@ import Tab from "@mui/material/Tab";
 import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
 import AddIcon from "@mui/icons-material/Add";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
 import PageHeaderBand from "../components/layout/PageHeaderBand";
 import ArticleFilterBar from "./Articles/components/ArticleFilter/ArticleFilterBar";
 import ArticleListWithStatus from "./Articles/components/ArticleListWithStatus";
+import ManageLabelsDialog from "./Articles/components/ManageLabels/ManageLabelsDialog";
 import { useArticleFilters } from "../hooks/useArticleFilters";
 import { useMyArticles } from "../hooks/useMyArticles";
 import { UserStatusContext } from "../contexts/UserStatusContext";
@@ -20,6 +22,7 @@ import { ARTICLES_PER_PAGE } from "../config/constants";
 import { PAGE_PADDING_X } from "../theme/layout";
 import { formatArticleCount } from "../utils/format-article-count";
 import type { ArticleFilters } from "../types/article";
+import type { Label, LabelKind } from "../services/label-api";
 import type { UserStatusContextProps } from "../types/user-status-context";
 
 const VALID_TABS: MyArticlesTab[] = ["published", "private"];
@@ -55,6 +58,14 @@ function MyArticles() {
     // Filters are not carried over to the other tab
     setSearchParams({ tab: newValue, page: "1" });
     window.scrollTo(0, 0);
+  };
+
+  const [isManageOpen, setIsManageOpen] = useState(false);
+
+  // A deleted category or tag can no longer filter the list
+  const handleLabelDeleted = (kind: LabelKind, { id }: Label) => {
+    if (kind === "category" && filters.categoryId === id) updateFilters({ categoryId: undefined });
+    if (kind === "tag" && filters.tagIds.includes(id)) updateFilters({ tagIds: filters.tagIds.filter((tagId) => tagId !== id) });
   };
 
   const handleAddTag = (tagId: string) => {
@@ -122,6 +133,25 @@ function MyArticles() {
           total={data?.total}
           onChange={updateFilters}
           onClear={clearFilters}
+          categoryActions={
+            <Button
+              variant="text"
+              color="inherit"
+              size="small"
+              startIcon={<SettingsOutlinedIcon fontSize="small" />}
+              onClick={() => setIsManageOpen(true)}
+              aria-haspopup="dialog"
+              sx={{ height: 32, borderRadius: 0, textTransform: "none", color: "text.secondary" }}
+            >
+              Manage
+            </Button>
+          }
+        />
+        <ManageLabelsDialog
+          userId={userId}
+          open={isManageOpen}
+          onClose={() => setIsManageOpen(false)}
+          onDeleted={handleLabelDeleted}
         />
 
         {/* Article list */}

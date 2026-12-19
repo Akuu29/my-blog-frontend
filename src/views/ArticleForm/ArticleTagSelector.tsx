@@ -2,12 +2,11 @@ import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
 
 import { filterWithCreateOption, getOptionLabel, isCreateOption, type CreateOption } from "./creatable-options";
+import { LABEL_NAME_MAX_LENGTH } from "../../config/label-kinds";
 import { useCreateLabel } from "../../hooks/useCreateLabel";
 import { useUserTags } from "../../hooks/useUserTags";
 import type { ArticleTag } from "../../types/article";
 
-// The API rejects longer names
-const TAG_NAME_MAX_LENGTH = 15;
 // Further tags are shown as "+n" while the input is not focused, to keep the header row on one line
 const VISIBLE_TAGS = 2;
 
@@ -61,7 +60,7 @@ function ArticleTagSelector({ userId, value, onChange }: ArticleTagSelectorProps
           {...params}
           label="Tags"
           variant="standard"
-          inputProps={{ ...params.inputProps, maxLength: TAG_NAME_MAX_LENGTH }}
+          inputProps={{ ...params.inputProps, maxLength: LABEL_NAME_MAX_LENGTH.tag }}
         />
       )}
     />

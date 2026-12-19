@@ -3,27 +3,20 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
 import handleError from "../utils/handle-error";
-import { categoryApi } from "../services/category-api";
-import { tagApi } from "../services/tag-api";
+import { labelApi, LABEL_QUERY_KEY, type Label, type LabelKind } from "../services/label-api";
 import { ErrorSnackbarContext } from "../contexts/ErrorSnackbarContext";
 import type { ErrorResponse } from "../types/error-response";
 import type { ErrorSnackbarContextProps } from "../types/error-snackbar-context";
 
-const LABEL_KINDS = {
-  category: { create: (name: string) => categoryApi.create({ name }), queryKey: "categories" },
-  tag: { create: (name: string) => tagApi.create({ name }), queryKey: "tags" },
-} as const;
-
-type Label = { id: string; name: string };
-
 // Creates a category or tag of the signed-in user, and returns it (null on failure)
-export function useCreateLabel(kind: keyof typeof LABEL_KINDS, userId: string) {
+export function useCreateLabel(kind: LabelKind, userId: string) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
   const [isCreating, setIsCreating] = useState(false);
 
-  const { create, queryKey } = LABEL_KINDS[kind];
+  const { create } = labelApi[kind];
+  const queryKey = LABEL_QUERY_KEY[kind];
   const listKey = [queryKey, "list", { userId }];
 
   const createLabel = async (name: string): Promise<Label | null> => {

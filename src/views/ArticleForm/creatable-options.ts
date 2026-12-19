@@ -1,17 +1,14 @@
 import { createFilterOptions } from "@mui/material/Autocomplete";
 import type { FilterOptionsState } from "@mui/material";
 
+import { findByName } from "../../utils/label-name";
+
 // Extra option shown when the typed name does not exist yet
 export type CreateOption = { createName: string };
 
 type Named = { id: string; name: string };
 
 export const isCreateOption = (option: Named | CreateOption): option is CreateOption => "createName" in option;
-
-// Names are unique per user, case-sensitively on the server. Matching ignoring case here keeps
-// "Rust" and "rust" from both being created by mistake: the existing one is offered instead.
-export const findByName = <T extends Named>(items: Array<T>, name: string) =>
-  items.find((item) => item.name.toLowerCase() === name.trim().toLowerCase());
 
 const defaultFilter = createFilterOptions<Named>();
 

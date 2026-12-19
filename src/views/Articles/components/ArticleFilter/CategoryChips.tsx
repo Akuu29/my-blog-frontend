@@ -16,6 +16,8 @@ type CategoryChipsProps = {
   // undefined means "All"
   selectedId?: string;
   onSelect: (categoryId: string | undefined) => void;
+  // Shown at the right end of the row, e.g. the Manage button
+  actions?: React.ReactNode;
 };
 
 // The first categories, with the selected one moved to the front when it would be hidden otherwise
@@ -26,11 +28,13 @@ const getVisibleCategories = (categories: Array<Category>, selectedId?: string) 
 };
 
 // Single-select category row. Scrolls sideways instead of wrapping when it overflows
-function CategoryChips({ userId, selectedId, onSelect }: CategoryChipsProps) {
+function CategoryChips({ userId, selectedId, onSelect, actions }: CategoryChipsProps) {
   const { data: categories = [], isSuccess } = useUserCategories(userId);
 
   // Nothing to choose from. "All" alone is kept while loading so that the content below does not jump
-  if (isSuccess && categories.length === 0) return null;
+  if (isSuccess && categories.length === 0) {
+    return actions ? <Box sx={{ display: "flex", justifyContent: "flex-end" }}>{actions}</Box> : null;
+  }
 
   const options = [{ id: undefined, name: "All" }, ...getVisibleCategories(categories, selectedId)];
 
@@ -91,6 +95,7 @@ function CategoryChips({ userId, selectedId, onSelect }: CategoryChipsProps) {
           ))}
         </FilterPopover>
       )}
+      {actions && <Box sx={{ flexShrink: 0, ml: "auto" }}>{actions}</Box>}
     </Box>
   );
 }

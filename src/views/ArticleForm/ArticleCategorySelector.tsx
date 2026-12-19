@@ -2,12 +2,10 @@ import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
 
 import { filterWithCreateOption, getOptionLabel, isCreateOption, type CreateOption } from "./creatable-options";
+import { LABEL_NAME_MAX_LENGTH } from "../../config/label-kinds";
 import { useCreateLabel } from "../../hooks/useCreateLabel";
 import { useUserCategories } from "../../hooks/useUserCategories";
 import type { ArticleCategory } from "../../types/article";
-
-// The API rejects longer names
-const CATEGORY_NAME_MAX_LENGTH = 20;
 
 type ArticleCategorySelectorProps = {
   // The signed-in user, who owns the categories
@@ -53,7 +51,7 @@ function ArticleCategorySelector({ userId, value, onChange }: ArticleCategorySel
           {...params}
           label="Category"
           variant="standard"
-          inputProps={{ ...params.inputProps, maxLength: CATEGORY_NAME_MAX_LENGTH }}
+          inputProps={{ ...params.inputProps, maxLength: LABEL_NAME_MAX_LENGTH.category }}
         />
       )}
     />
