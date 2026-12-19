@@ -10,8 +10,6 @@ import PublishIcon from "@mui/icons-material/Publish";
 import handleError from "../../utils/handle-error";
 import Result from "../../utils/result";
 import { articleApi, myArticleApi } from "../../services/article-api";
-import { categoryApi } from "../../services/category-api";
-import { tagApi } from "../../services/tag-api";
 import { imageApi } from "../../services/image-api";
 import { ErrorSnackbarContext } from "../../contexts/ErrorSnackbarContext";
 import { UserStatusContext } from "../../contexts/UserStatusContext";
@@ -22,11 +20,8 @@ import ArticleTagSelector from "./ArticleTagSelector";
 import ArticleImageUploader from "./ArticleImageUploader";
 import { FONT_FAMILY } from "../../theme/fonts";
 import type { ErrorSnackbarContextProps } from "../../types/error-snackbar-context";
-import type { Article, ArticleStatus, ArticleTag, ArticleView, NewArticle, UpdateArticle } from "../../types/article";
-import type { Category } from "../../types/category";
-import type { Tag } from "../../types/tag";
+import type { Article, ArticleCategory, ArticleStatus, ArticleTag, ArticleView, NewArticle, UpdateArticle } from "../../types/article";
 import type { Image } from "../../types/image";
-import type { PagedBody } from "../../types/paged-body";
 import type { UserStatusContextProps } from "../../types/user-status-context";
 
 function ArticleForm() {
@@ -37,37 +32,11 @@ function ArticleForm() {
   const openSnackbarRef = useRef(openSnackbar);
   useEffect(() => { openSnackbarRef.current = openSnackbar; }, [openSnackbar]);
 
+  // The editor is behind ProtectedRoute, so the user is signed in
+  const userId = userStatus.currentUserId ?? "";
   const [title, setTitle] = useState<string>("");
-  const [categoryName, setCategoryName] = useState<string | undefined>(undefined);
-  const [existingCategories, setExistingCategories] = useState<Array<Category>>([]);
-
+  const [selectedCategory, setSelectedCategory] = useState<ArticleCategory | null>(null);
   const articleCreatedRef = useRef<boolean>(false);
-  useEffect(() => {
-    (async () => {
-      const result = await categoryApi.all({ userId: userStatus.currentUserId! });
-
-      if (result.isOk()) {
-        const body = result.unwrap();
-        setExistingCategories(body.items);
-      } else if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-      }
-    })();
-  }, [userStatus.currentUserId, navigate]);
-
-  const [existingTags, setExistingTags] = useState<Array<Tag>>([]);
-  useEffect(() => {
-    (async () => {
-      const result = await tagApi.all({ userId: userStatus.currentUserId! });
-
-      if (result.isOk()) {
-        const body = result.unwrap();
-        setExistingTags(body.items);
-      } else if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-      }
-    })();
-  }, [userStatus.currentUserId, navigate]);
 
   const [selectedTags, setSelectedTags] = useState<Array<ArticleTag>>([]);
   const [uploadedImages, setUploadedImages] = useState<Array<Image>>([]);
@@ -115,7 +84,7 @@ function ArticleForm() {
         const article = findArticleResult.unwrap() as ArticleView;
         setTitle(article.title);
         setBody(article.body);
-        setCategoryName(article.category?.name);
+        setSelectedCategory(article.category);
         setSelectedTags(article.tags);
 
         const getImagesResult = await getImages(articleId);
@@ -128,39 +97,6 @@ function ArticleForm() {
       })();
     }
   }, [articleId, navigate]);
-
-  const getCategoryId = async (): Promise<Result<string | null, null>> => {
-    if (!categoryName) {
-      return Result.ok(null);
-    }
-
-    const result = await categoryApi.all({ name: categoryName });
-
-    if (result.isErr()) {
-      handleError(result.unwrap(), navigate, openSnackbar, "top", "center");
-      return Result.err(null);
-    }
-
-    const categories = (result.unwrap() as PagedBody<Category>).items as Array<Category>;
-
-    if (categories.length === 0) {
-      // If the category does not exist, create a new category and return the id of the new category.
-      const result = await categoryApi.create({ name: categoryName });
-
-      if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbar, "top", "center");
-        return Result.err(null);
-      }
-
-      // Show the new category in the filter of the article lists
-      queryClient.invalidateQueries({ queryKey: ["categories", "list"] });
-
-      const category = result.unwrap() as Category;
-      return Result.ok(category.id);
-    }
-
-    return Result.ok(categories[0].id);
-  };
 
   const updateArticle = async (articleId: string, articleStatus: ArticleStatus, categoryId: string | null): Promise<Result<Article, null>> => {
     const updatedArticle: UpdateArticle = {
@@ -199,11 +135,7 @@ function ArticleForm() {
   };
 
   const saveArticle = async (articleId: string, ArticleStatus: ArticleStatus) => {
-    const getCategoryIdResult = await getCategoryId();
-    if (getCategoryIdResult.isErr()) {
-      return;
-    }
-    const categoryId = getCategoryIdResult.unwrap();
+    const categoryId = selectedCategory?.id ?? null;
 
     const updateArticleResult = await updateArticle(articleId, ArticleStatus, categoryId);
     if (updateArticleResult.isErr()) {
@@ -250,22 +182,23 @@ function ArticleForm() {
 
   return (
     <>
+      {/* Stacked on narrow screens, where the fields do not fit in one row */}
       <Stack
-        direction="row"
+        direction={{ xs: "column", md: "row" }}
         sx={{
           padding: 2,
           justifyContent: "space-between",
-          alignItems: "flex-end",
+          alignItems: { xs: "stretch", md: "flex-end" },
           gap: 2
         }}>
         <ArticleField>
           <ArticleTitleInput title={title} setTitle={setTitle} />
         </ArticleField>
         <ArticleField>
-          <ArticleCategorySelector existingCategories={existingCategories} categoryName={categoryName} setCategoryName={setCategoryName} />
+          <ArticleCategorySelector userId={userId} value={selectedCategory} onChange={setSelectedCategory} />
         </ArticleField>
         <ArticleField>
-          <ArticleTagSelector existingTags={existingTags} selectedTags={selectedTags} setSelectedTags={setSelectedTags} />
+          <ArticleTagSelector userId={userId} value={selectedTags} onChange={setSelectedTags} />
         </ArticleField>
         <ArticleField>
           <ArticleImageUploader articleId={articleId} uploadedImages={uploadedImages} setUploadedImages={setUploadedImages} onImageUpload={handleImageUpload} onDeleteImage={handleDeleteImage} />
