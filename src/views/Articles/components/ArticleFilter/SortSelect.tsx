@@ -1,15 +1,9 @@
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 
+import { SORT_OPTIONS } from "./sort-options";
 import { DEFAULT_ARTICLE_SORT } from "../../../../config/constants";
 import type { ArticleSort } from "../../../../types/article";
-
-// In the order shown in the menu
-const SORT_OPTIONS: Array<{ value: ArticleSort; label: string }> = [
-  { value: "created_desc", label: "Newest" },
-  { value: "created_asc", label: "Oldest" },
-  { value: "updated_desc", label: "Recently updated" },
-];
 
 type SortSelectProps = {
   // undefined means the default order

@@ -3,6 +3,7 @@ import Stack from "@mui/material/Stack";
 
 import ActiveFilters from "./ActiveFilters";
 import CategoryChips from "./CategoryChips";
+import FilterSheet from "./FilterSheet";
 import KeywordSearch from "./KeywordSearch";
 import SortSelect from "./SortSelect";
 import TagFilter from "./TagFilter";
@@ -33,12 +34,16 @@ function ArticleFilterBar({ userId, filters, hasFilters, total, onChange, onClea
           keyword={filters.titleContains}
           onSearch={(titleContains) => onChange({ titleContains })}
         />
-        <TagFilter
-          userId={userId}
-          selectedIds={filters.tagIds}
-          onChange={(tagIds) => onChange({ tagIds })}
-        />
-        <SortSelect sort={filters.sort} onChange={(sort) => onChange({ sort })} />
+        {/* From sm up. Phones have the same controls in the sheet */}
+        <Box sx={{ display: { xs: "none", sm: "contents" } }}>
+          <TagFilter
+            userId={userId}
+            selectedIds={filters.tagIds}
+            onChange={(tagIds) => onChange({ tagIds })}
+          />
+          <SortSelect sort={filters.sort} onChange={(sort) => onChange({ sort })} />
+        </Box>
+        <FilterSheet userId={userId} filters={filters} total={total} onChange={onChange} />
       </Box>
       {hasFilters && (
         <ActiveFilters userId={userId} filters={filters} total={total} onChange={onChange} onClear={onClear} />
