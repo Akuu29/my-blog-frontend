@@ -1,3 +1,4 @@
+import InputAdornment from "@mui/material/InputAdornment";
 import TextField, { type TextFieldProps } from "@mui/material/TextField";
 
 import { LABEL_NAME_MAX_LENGTH } from "../../../../config/label-kinds";
@@ -9,12 +10,16 @@ type LabelNameInputProps = {
   onChange: (value: string) => void;
   // Shown below the input. An empty string marks the input invalid without a message
   error: string | null;
+  // Shown below the input when there is no error
+  hint?: string;
+  // Icon at the start of the input
+  startIcon?: React.ReactNode;
   onSubmit: () => void;
   onCancel?: () => void;
 } & Pick<TextFieldProps, "placeholder" | "autoFocus" | "disabled" | "inputProps">;
 
 // Name input of the Manage dialog. Enter submits; Esc cancels when onCancel is given
-function LabelNameInput({ kind, value, onChange, error, onSubmit, onCancel, inputProps, ...props }: LabelNameInputProps) {
+function LabelNameInput({ kind, value, onChange, error, hint, startIcon, onSubmit, onCancel, inputProps, ...props }: LabelNameInputProps) {
   return (
     <TextField
       {...props}
@@ -35,7 +40,8 @@ function LabelNameInput({ kind, value, onChange, error, onSubmit, onCancel, inpu
         }
       }}
       error={error !== null}
-      helperText={error || undefined}
+      helperText={error || hint}
+      InputProps={startIcon ? { startAdornment: <InputAdornment position="start">{startIcon}</InputAdornment> } : undefined}
       inputProps={{ ...inputProps, maxLength: LABEL_NAME_MAX_LENGTH[kind] }}
       sx={{
         "& .MuiOutlinedInput-root": { borderRadius: 0, bgcolor: "background.paper" },

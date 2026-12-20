@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
+import SearchIcon from "@mui/icons-material/Search";
 
 import DeleteLabelDialog from "./DeleteLabelDialog";
 import LabelNameInput from "./LabelNameInput";
@@ -21,7 +22,11 @@ type LabelManagerProps = {
   onDeleted: (label: Label) => void;
 };
 
-// Add form and list of one kind of label
+// By name, ignoring case, so that the one to edit is easy to find
+const byName = (a: Label, b: Label) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+
+// One input to search the list and to add a label of the typed name, so that a similar existing name shows up
+// before a new one is added
 function LabelManager({ kind, userId, onDeleted }: LabelManagerProps) {
   const categories = useUserCategories(userId, kind === "category");
   const tags = useUserTags(userId, kind === "tag");
@@ -35,13 +40,14 @@ function LabelManager({ kind, userId, onDeleted }: LabelManagerProps) {
 
   const { singular, plural } = LABEL_TEXT[kind];
 
+  const searchText = newName.trim();
+  const sortedLabels = [...labels].sort(byName);
+  const matchedLabels = sortedLabels.filter(({ name }) => name.toLowerCase().includes(searchText.toLowerCase()));
+  const existing = searchText ? findByName(labels, searchText) : undefined;
+
   const handleAdd = async () => {
     const name = newName.trim();
-    if (!name || isAdding) return;
-    if (findByName(labels, name)) {
-      setAddError(duplicateNameError(name));
-      return;
-    }
+    if (!name || existing || isAdding) return;
     setIsAdding(true);
     const error = await add(name);
     setIsAdding(false);
@@ -66,16 +72,18 @@ function LabelManager({ kind, userId, onDeleted }: LabelManagerProps) {
             setAddError(null);
           }}
           error={addError}
+          hint={existing ? duplicateNameError(existing.name) : undefined}
+          startIcon={<SearchIcon fontSize="small" sx={{ color: "text.secondary" }} />}
           onSubmit={handleAdd}
           disabled={isAdding}
-          placeholder={`New ${singular} name`}
-          inputProps={{ "aria-label": `New ${singular} name` }}
+          placeholder={`Search or add a ${singular}`}
+          inputProps={{ "aria-label": `Search or add a ${singular}` }}
         />
         <Button
           variant="contained"
           disableElevation
           onClick={handleAdd}
-          disabled={!newName.trim() || isAdding}
+          disabled={!searchText || !!existing || isAdding}
           sx={{
             flexShrink: 0,
             height: 40,
@@ -96,9 +104,13 @@ function LabelManager({ kind, userId, onDeleted }: LabelManagerProps) {
         <Typography sx={{ px: 2, py: 3, fontSize: "0.875rem", color: "text.secondary" }}>
           No {plural.toLowerCase()} yet.
         </Typography>
+      ) : matchedLabels.length === 0 ? (
+        <Typography sx={{ px: 2, py: 3, fontSize: "0.875rem", color: "text.secondary", wordBreak: "break-word" }}>
+          No {plural.toLowerCase()} match "{searchText}".
+        </Typography>
       ) : (
         <Box component="ul" aria-label={plural} sx={{ listStyle: "none", m: 0, p: 0, py: 0.5 }}>
-          {labels.map((label) => (
+          {matchedLabels.map((label) => (
             <LabelRow
               key={label.id}
               kind={kind}
