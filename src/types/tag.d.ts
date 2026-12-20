@@ -9,6 +9,10 @@ export type NewTag = {
   name: string;
 };
 
+export type UpdateTag = {
+  name: string;
+};
+
 export type TagFilter = {
   userId?: string;
 };

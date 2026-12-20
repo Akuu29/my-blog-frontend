@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams, Link as RouterLink } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -10,12 +10,13 @@ import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
-import TextField from '@mui/material/TextField';
-import InputAdornment from '@mui/material/InputAdornment';
 import SearchIcon from '@mui/icons-material/Search';
-import Container from '@mui/material/Container';
+import MenuIcon from '@mui/icons-material/Menu';
 import { match } from 'ts-pattern';
 
+import HeaderSearchBar from './header/HeaderSearchBar';
+import HeaderMobileMenu from './header/HeaderMobileMenu';
+import { NAV_ITEMS, isNavItemActive } from './header/nav-items';
 import { tokenApi } from '../../services/token-api';
 import handleError from '../../utils/handle-error';
 import { UserStatusContext } from '../../contexts/UserStatusContext';
@@ -23,16 +24,43 @@ import { ErrorSnackbarContext } from '../../contexts/ErrorSnackbarContext';
 import type { UserStatusContextProps } from "../../types/user-status-context";
 import type { ErrorSnackbarContextProps } from '../../types/error-snackbar-context';
 
-const settings = ['Settings', 'MyArticles', 'Logout'];
+const HEADER_HEIGHT = 52;
 
-type MenuItem = 'Settings' | 'MyArticles' | 'Logout';
+const USER_MENU_ITEMS = ['Settings', 'Logout'] as const;
+
+type UserMenuItem = typeof USER_MENU_ITEMS[number];
+
+const navButtonSx = {
+  minWidth: 0,
+  px: 1,
+  whiteSpace: 'nowrap',
+  fontSize: '0.8125rem',
+  fontWeight: 400,
+  letterSpacing: '.08em',
+  color: 'text.primary',
+  borderRadius: 0,
+  '&:hover': { bgcolor: 'transparent', textDecoration: 'underline', textUnderlineOffset: '6px' },
+};
+
+const activeNavButtonSx = {
+  textDecoration: 'underline',
+  textUnderlineOffset: '6px',
+  textDecorationThickness: '2px',
+};
 
 function Header() {
   const { isLoggedIn, currentUserName, updateIsLoggedIn } = useContext(UserStatusContext) as UserStatusContextProps;
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // The search bar stays open only on the page where it was opened, so it closes on navigation
+  const [searchOpenedAt, setSearchOpenedAt] = useState<string | null>(null);
+  const isSearchOpen = searchOpenedAt === pathname;
+
+  const navItems = NAV_ITEMS.filter((item) => isLoggedIn || !item.requiresLogin);
 
   const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElUser(event.currentTarget);
@@ -46,15 +74,8 @@ function Header() {
     navigate('/signin');
   };
 
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
+  const handleToggleSearch = () => {
+    setSearchOpenedAt(isSearchOpen ? null : pathname);
   };
 
   const logout = async () => {
@@ -72,13 +93,10 @@ function Header() {
     }
   };
 
-  const onClickMenuItem = (item: MenuItem) => {
+  const onClickMenuItem = (item: UserMenuItem) => {
     match(item)
       .with('Settings', () => {
         navigate('/settings');
-      })
-      .with('MyArticles', () => {
-        navigate('/myarticles');
       })
       .with('Logout', () => {
         logout();
@@ -89,138 +107,126 @@ function Header() {
   };
 
   return (
-    <AppBar position="static" sx={{ minHeight: 100, position: 'relative' }}>
-      {/* Signin Button - Positioned at absolute right */}
-      <Box sx={{ position: 'absolute', top: 8, right: 16, zIndex: 1 }}>
-        {isLoggedIn ? (
-          <Box sx={{ display: "flex", alignItems: "center" }}>
-            <Tooltip title="Open settings">
-              <IconButton onClick={handleOpenUserMenu} sx={{ p: 1 }}>
-                <Avatar alt={currentUserName || "User"}>
-                  {currentUserName?.charAt(0).toUpperCase() || "U"}
-                </Avatar>
-              </IconButton>
-            </Tooltip>
-            <Menu
-              sx={{ mt: '45px' }}
-              id="menu-appbar"
-              anchorEl={anchorElUser}
-              anchorOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-              }}
-              open={Boolean(anchorElUser)}
-              onClose={handleCloseUserMenu}
-            >
-              {settings.map((setting) => (
-                <MenuItem key={setting} onClick={() => onClickMenuItem(setting as MenuItem)}>
-                  <Typography textAlign="center">{setting}</Typography>
-                </MenuItem>
-              ))}
-            </Menu>
+    <AppBar
+      position="static"
+      elevation={0}
+      color="inherit"
+      sx={{ bgcolor: 'background.band', borderBottom: 1, borderColor: 'divider' }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          // Equal side columns keep the logo centered regardless of the nav width
+          gridTemplateColumns: '1fr auto 1fr',
+          alignItems: 'center',
+          height: HEADER_HEIGHT,
+          px: { xs: 1, md: 4 },
+        }}
+      >
+        {/* Left: nav (md+) / hamburger (xs-sm) */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+          <IconButton
+            aria-label="Open menu"
+            onClick={() => setIsMobileMenuOpen(true)}
+            sx={{ display: { xs: 'inline-flex', md: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Box component="nav" aria-label="Main" sx={{ display: { xs: 'none', md: 'flex' }, gap: 2 }}>
+            {navItems.map((item) => (
+              <Button
+                key={item.to}
+                component={RouterLink}
+                to={item.to}
+                disableRipple
+                aria-current={isNavItemActive(item, pathname) ? 'page' : undefined}
+                sx={{ ...navButtonSx, ...(isNavItemActive(item, pathname) && activeNavButtonSx) }}
+              >
+                {item.label}
+              </Button>
+            ))}
           </Box>
-        ) : (
-          <Button color="inherit" onClick={handleSignIn}>
-            <Typography sx={{
-              fontFamily: 'monospace',
-              fontWeight: 700,
-              letterSpacing: '.1rem',
-              px: 1,
-            }}>
-              Sign In
-            </Typography>
+        </Box>
+
+        {/* Center: logo */}
+        <Link component={RouterLink} to="/" color="inherit" underline="none">
+          <Typography
+            component="div"
+            noWrap
+            sx={{ fontSize: { xs: '1.125rem', md: '1.25rem' }, fontWeight: 700, letterSpacing: { xs: '.08rem', md: '.15rem' } }}
+          >
+            SpaceShelf
+          </Typography>
+        </Link>
+
+        {/* Right: search + account */}
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { xs: 0.5, md: 2 } }}>
+          <Button
+            disableRipple
+            onClick={handleToggleSearch}
+            aria-expanded={isSearchOpen}
+            sx={{ ...navButtonSx, display: { xs: 'none', md: 'inline-flex' } }}
+          >
+            Search
           </Button>
-        )}
+          <IconButton
+            aria-label="Search"
+            aria-expanded={isSearchOpen}
+            onClick={handleToggleSearch}
+            sx={{ display: { xs: 'inline-flex', md: 'none' } }}
+          >
+            <SearchIcon />
+          </IconButton>
+
+          {isLoggedIn ? (
+            <>
+              <Tooltip title="Open settings">
+                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0.5 }}>
+                  <Avatar alt={currentUserName || "User"} sx={{ width: 32, height: 32, fontSize: '0.875rem' }}>
+                    {currentUserName?.charAt(0).toUpperCase() || "U"}
+                  </Avatar>
+                </IconButton>
+              </Tooltip>
+              <Menu
+                id="menu-appbar"
+                anchorEl={anchorElUser}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                keepMounted
+                open={Boolean(anchorElUser)}
+                onClose={handleCloseUserMenu}
+              >
+                {USER_MENU_ITEMS.map((item) => (
+                  <MenuItem key={item} onClick={() => onClickMenuItem(item)}>
+                    <Typography textAlign="center">{item}</Typography>
+                  </MenuItem>
+                ))}
+              </Menu>
+            </>
+          ) : (
+            <Button disableRipple onClick={handleSignIn} sx={{ ...navButtonSx, fontWeight: 700 }}>
+              Sign In
+            </Button>
+          )}
+        </Box>
       </Box>
 
-      <Container maxWidth="lg" sx={{ height: '100%' }}>
-        {/* Center Section: Logo */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', pt: 3, pb: 2 }}>
-          <Link
-            component={RouterLink}
-            to="/"
-            color="inherit"
-            underline="none"
-            sx={{
-              cursor: 'pointer',
-            }}
-          >
-            <Typography
-              variant="h4"
-              noWrap
-              component="div"
-              sx={{
-                fontFamily: 'monospace',
-                fontWeight: 300,
-                letterSpacing: '.3rem',
-                textDecoration: 'none',
-              }}
-            >
-              SpaceShelf
-            </Typography>
-          </Link>
-        </Box>
+      {isSearchOpen && (
+        <HeaderSearchBar
+          initialQuery={pathname === '/search' ? searchParams.get('q') ?? '' : ''}
+          onClose={() => setSearchOpenedAt(null)}
+        />
+      )}
 
-        {/* Lower Section: Search Box directly under SpaceShelf */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', pb: 2 }}>
-          <Box
-            component="form"
-            onSubmit={handleSearch}
-            sx={{
-              maxWidth: 500,
-              width: '100%',
-              display: { xs: 'none', sm: 'block' }
-            }}
-          >
-            <TextField
-              size="small"
-              placeholder="Search articles and users..."
-              value={searchQuery}
-              onChange={handleSearchChange}
-              fullWidth
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  color: 'white',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  height: '36px',
-                  '& fieldset': {
-                    borderColor: 'rgba(255, 255, 255, 0.3)',
-                  },
-                  '&:hover fieldset': {
-                    borderColor: 'rgba(255, 255, 255, 0.7)',
-                  },
-                  '&.Mui-focused fieldset': {
-                    borderColor: 'white',
-                  },
-                },
-                '& .MuiInputBase-input::placeholder': {
-                  color: 'rgba(255, 255, 255, 0.8)',
-                  opacity: 1,
-                },
-              }}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      type="submit"
-                      sx={{ color: 'white', p: 0.5 }}
-                      size="small"
-                    >
-                      <SearchIcon fontSize="small" />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Box>
-        </Box>
-      </Container>
-    </AppBar >
+      <HeaderMobileMenu
+        open={isMobileMenuOpen}
+        isLoggedIn={isLoggedIn}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onSignIn={handleSignIn}
+        onSettings={() => navigate('/settings')}
+        onLogout={logout}
+      />
+    </AppBar>
   );
 }
 

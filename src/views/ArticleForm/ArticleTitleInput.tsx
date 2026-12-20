@@ -1,6 +1,8 @@
 import { ChangeEvent } from "react";
 import TextField from "@mui/material/TextField";
 
+import { FONT_FAMILY } from "../../theme/fonts";
+
 type TitleInputProps = {
   title: string,
   setTitle: (title: string) => void,
@@ -21,6 +23,7 @@ function ArticleTitleInput({ title, setTitle }: TitleInputProps) {
         style: {
           overflow: "auto",
           whiteSpace: "nowrap",
+          fontFamily: FONT_FAMILY.article,
         }
       }}
       onChange={onChangeTitle}

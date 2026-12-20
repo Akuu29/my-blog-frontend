@@ -1,27 +1,24 @@
-import { useState, useEffect, useRef, useMemo } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Pagination from "@mui/material/Pagination";
 import CircularProgress from "@mui/material/CircularProgress";
 
-import PageLayout from "../../../components/layout/PageLayout";
-import CalendarWidget from "../../../components/layout/side-bar-widget/CalendarWidget/CalendarWidget";
-import CategoryWidget from "../../../components/layout/side-bar-widget/CategoryWidget/CategoryWidget";
-import TagWidget from "../../../components/layout/side-bar-widget/TagWidget/TagWidget";
+import PageHeaderBand from "../../../components/layout/PageHeaderBand";
+import ArticleFilterBar from "../components/ArticleFilter/ArticleFilterBar";
 import ArticleList from "../components/ArticleList";
 import { userApi } from "../../../services/user-api";
-import { useMyArticles } from "../../../hooks/useMyArticles";
+import { useArticleFilters } from "../../../hooks/useArticleFilters";
+import { useUserArticles } from "../../../hooks/useUserArticles";
 import { ARTICLES_PER_PAGE } from "../../../config/constants";
-import type { Tag } from "../../../types/tag";
+import { PAGE_PADDING_X } from "../../../theme/layout";
+import { formatArticleCount } from "../../../utils/format-article-count";
+import type { ArticleFilters } from "../../../types/article";
 
-const theme = createTheme({
-  typography: {
-    fontFamily: "string",
-  }
-});
+// Constant so that useUserArticles gets a stable reference across renders
+const NO_FILTERS: ArticleFilters = { tagIds: [] };
 
 function ArticlesByUser() {
   const navigate = useNavigate();
@@ -31,14 +28,13 @@ function ArticlesByUser() {
 
   const userId = userIdFromParams ?? "";
   const [userName, setUserName] = useState<string | undefined>(userNameFromState);
-  const [selectedTags, setSelectedTags] = useState<Array<Tag>>([]);
-  const selectedTagIds = useMemo(() => selectedTags.map(t => t.id), [selectedTags]);
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const rawPage = Number(searchParams.get("page") ?? "1");
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const { filters, hasFilters, page, updateFilters, clearFilters, setPage } = useArticleFilters();
 
-  const { data, isPending, isError } = useMyArticles(userId, "published", selectedTagIds, page);
+  const { data, isPending, isError } = useUserArticles(userId, filters, page);
+  // The header band always shows the unfiltered count
+  const { data: unfilteredData } = useUserArticles(userId, NO_FILTERS, 1, hasFilters);
+  const headerTotal = hasFilters ? unfilteredData?.total : data?.total;
   const totalPages = Math.ceil((data?.total ?? 0) / ARTICLES_PER_PAGE);
 
   useEffect(() => {
@@ -56,68 +52,65 @@ function ArticlesByUser() {
     }
   }, [userId, navigate]);
 
-  // Reset page to 1 when tags change
-  const prevTagIdsRef = useRef(selectedTagIds.join(","));
-  useEffect(() => {
-    const serialized = selectedTagIds.join(",");
-    if (prevTagIdsRef.current === serialized) return;
-    prevTagIdsRef.current = serialized;
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      next.set("page", "1");
-      return next;
-    });
-  }, [selectedTagIds, setSearchParams]);
-
-  const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
-    setSearchParams({ page: String(value) });
+  const handleAddTag = (tagId: string) => {
+    updateFilters({ tagIds: [...filters.tagIds, tagId] });
+    // The card may be far down the page; show the updated filters and the top of the list
     window.scrollTo(0, 0);
   };
 
-  const leftSideBar = (
-    <Stack spacing={1}>
-      {userId && <CalendarWidget userId={userId} />}
-    </Stack>
-  );
-
-  const rightSideBar = (
-    <Stack spacing={1}>
-      {userId && <CategoryWidget userId={userId} showAdminMenu={false} />}
-      {userId && <TagWidget setSelectedTags={setSelectedTags} userId={userId} showAdminMenu={false} />}
-    </Stack>
-  );
+  const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value);
+    window.scrollTo(0, 0);
+  };
 
   return (
-    <ThemeProvider theme={theme}>
-      <PageLayout leftSideBar={leftSideBar} rightSideBar={rightSideBar}>
-        <Stack spacing={2} sx={{ margin: 5 }}>
-          {/* Page Title */}
-          <Box sx={{ textAlign: "center" }}>
-            <Typography sx={{ fontFamily: "monospace", fontSize: "1.25rem" }}>
-              {`${userName}'s Public Articles`}
-            </Typography>
-          </Box>
+    <>
+      <PageHeaderBand
+        title={userName}
+        subtitle={headerTotal !== undefined ? formatArticleCount(headerTotal) : undefined}
+      />
 
-          {isPending && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <CircularProgress />
-            </Box>
-          )}
-          {isError && (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <Typography color="error">記事の取得に失敗しました。</Typography>
-            </Box>
-          )}
-          {data && <ArticleList articles={data.items} userId={userId} />}
-        </Stack>
+      <Stack spacing={3} sx={{ px: PAGE_PADDING_X, py: { xs: 3, md: 4 } }}>
+        <ArticleFilterBar
+          userId={userId}
+          filters={filters}
+          hasFilters={hasFilters}
+          total={data?.total}
+          onChange={updateFilters}
+          onClear={clearFilters}
+        />
+
+        {isPending && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <CircularProgress />
+          </Box>
+        )}
+        {isError && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+            <Typography color="error">記事の取得に失敗しました。</Typography>
+          </Box>
+        )}
+        {data && data.items.length > 0 && (
+          <ArticleList
+            articles={data.items}
+            userId={userId}
+            sort={filters.sort}
+            tagFilter={{ selectedIds: filters.tagIds, onAdd: handleAddTag }}
+          />
+        )}
+        {data && data.items.length === 0 && (
+          <Box sx={{ textAlign: "center", py: 4 }}>
+            <Typography color="text.secondary">No articles found.</Typography>
+          </Box>
+        )}
 
         {totalPages > 1 && (
-          <Box sx={{ display: "flex", justifyContent: "center", pb: 4 }}>
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" />
           </Box>
         )}
-      </PageLayout>
-    </ThemeProvider>
+      </Stack>
+    </>
   );
 }
 

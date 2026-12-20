@@ -21,6 +21,11 @@ export class ArticleSummaryApi {
     return this.http.get(`/articles/${articleId}/summary`);
   }
 
+  // Summary of the signed-in user's own article in any status
+  async getMine(articleId: string): Promise<Result<ArticleSummary, ErrorResponse>> {
+    return this.http.get(`/me/articles/${articleId}/summary`);
+  }
+
   async generate(articleId: string, params?: GenerateSummaryParams): Promise<Result<ArticleSummary, ErrorResponse>> {
     return this.http.post(`/articles/${articleId}/summary`, undefined, { params });
   }

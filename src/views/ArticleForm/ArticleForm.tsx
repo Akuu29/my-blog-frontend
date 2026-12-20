@@ -1,7 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ThemeProvider } from "@emotion/react";
-import { createTheme } from "@mui/material/styles";
+import { useQueryClient } from "@tanstack/react-query";
 import MDEditor, { commands } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import Stack from "@mui/material/Stack";
@@ -10,9 +9,7 @@ import PublishIcon from "@mui/icons-material/Publish";
 
 import handleError from "../../utils/handle-error";
 import Result from "../../utils/result";
-import { articleApi } from "../../services/article-api";
-import { categoryApi } from "../../services/category-api";
-import { tagApi } from "../../services/tag-api";
+import { articleApi, myArticleApi } from "../../services/article-api";
 import { imageApi } from "../../services/image-api";
 import { ErrorSnackbarContext } from "../../contexts/ErrorSnackbarContext";
 import { UserStatusContext } from "../../contexts/UserStatusContext";
@@ -21,60 +18,27 @@ import ArticleTitleInput from "./ArticleTitleInput";
 import ArticleCategorySelector from "./ArticleCategorySelector";
 import ArticleTagSelector from "./ArticleTagSelector";
 import ArticleImageUploader from "./ArticleImageUploader";
+import { FONT_FAMILY } from "../../theme/fonts";
 import type { ErrorSnackbarContextProps } from "../../types/error-snackbar-context";
-import type { Article, NewArticle, UpdateArticle, ArticleStatus } from "../../types/article";
-import type { Category } from "../../types/category";
-import type { Tag } from "../../types/tag";
+import type { Article, ArticleCategory, ArticleStatus, ArticleTag, ArticleView, NewArticle, UpdateArticle } from "../../types/article";
 import type { Image } from "../../types/image";
-import type { PagedBody } from "../../types/paged-body";
 import type { UserStatusContextProps } from "../../types/user-status-context";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "monospace",
-  },
-});
 
 function ArticleForm() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const userStatus = useContext(UserStatusContext) as UserStatusContextProps;
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
   const openSnackbarRef = useRef(openSnackbar);
   useEffect(() => { openSnackbarRef.current = openSnackbar; }, [openSnackbar]);
 
+  // The editor is behind ProtectedRoute, so the user is signed in
+  const userId = userStatus.currentUserId ?? "";
   const [title, setTitle] = useState<string>("");
-  const [categoryName, setCategoryName] = useState<string | undefined>(undefined);
-  const [existingCategories, setExistingCategories] = useState<Array<Category>>([]);
-
+  const [selectedCategory, setSelectedCategory] = useState<ArticleCategory | null>(null);
   const articleCreatedRef = useRef<boolean>(false);
-  useEffect(() => {
-    (async () => {
-      const result = await categoryApi.all({ userId: userStatus.currentUserId! });
 
-      if (result.isOk()) {
-        const body = result.unwrap();
-        setExistingCategories(body.items);
-      } else if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-      }
-    })();
-  }, [userStatus.currentUserId, navigate]);
-
-  const [existingTags, setExistingTags] = useState<Array<Tag>>([]);
-  useEffect(() => {
-    (async () => {
-      const result = await tagApi.all({ userId: userStatus.currentUserId! });
-
-      if (result.isOk()) {
-        const body = result.unwrap();
-        setExistingTags(body.items);
-      } else if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-      }
-    })();
-  }, [userStatus.currentUserId, navigate]);
-
-  const [selectedTags, setSelectedTags] = useState<Array<Tag>>([]);
+  const [selectedTags, setSelectedTags] = useState<Array<ArticleTag>>([]);
   const [uploadedImages, setUploadedImages] = useState<Array<Image>>([]);
   const [body, setBody] = useState<string>("");
 
@@ -97,35 +61,6 @@ function ArticleForm() {
         navigate(`/editor/${article.id}`, { replace: true });
       })();
     } else if (articleId) {
-      const getCategoryName = async (categoryId: string): Promise<Result<string, null>> => {
-        const result = await categoryApi.all({ id: categoryId });
-
-        if (result.isErr()) {
-          handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-          return Result.err(null);
-        }
-
-        const categories = (result.unwrap() as PagedBody<Category>).items as Array<Category>;
-
-        if (categories.length === 0) {
-          return Result.err(null);
-        }
-
-        return Result.ok(categories[0].name);
-      };
-
-      const getTags = async (articleId: string): Promise<Result<Array<Tag>, null>> => {
-        const result = await tagApi.findTagsByArticleId(articleId);
-
-        if (result.isErr()) {
-          handleError(result.unwrap(), navigate, openSnackbarRef.current, "top", "center");
-          return Result.err(null);
-        }
-
-        const articleTags = result.unwrap() as Array<Tag>;
-        return Result.ok(articleTags);
-      };
-
       const getImages = async (articleId: string): Promise<Result<Array<Image>, null>> => {
         const result = await imageApi.all(articleId);
 
@@ -138,34 +73,19 @@ function ArticleForm() {
       };
 
       (async () => {
-        const findArticleResult = await articleApi.find(articleId);
+        // Drafts and private articles are only readable through /me
+        const findArticleResult = await myArticleApi.find(articleId);
 
         if (findArticleResult.isErr()) {
           handleError(findArticleResult.unwrap(), navigate, openSnackbarRef.current, "top", "center");
           return;
         }
 
-        const article = findArticleResult.unwrap() as Article;
+        const article = findArticleResult.unwrap() as ArticleView;
         setTitle(article.title);
         setBody(article.body);
-
-        if (article.categoryId) {
-          const getCategoryNameResult = await getCategoryName(article.categoryId);
-
-          if (getCategoryNameResult.isErr()) {
-            return;
-          }
-
-          setCategoryName(getCategoryNameResult.unwrap() as string);
-        }
-
-        const getTagsResult = await getTags(articleId);
-
-        if (getTagsResult.isErr()) {
-          return;
-        }
-
-        setSelectedTags(getTagsResult.unwrap() as Array<Tag>);
+        setSelectedCategory(article.category);
+        setSelectedTags(article.tags);
 
         const getImagesResult = await getImages(articleId);
 
@@ -177,36 +97,6 @@ function ArticleForm() {
       })();
     }
   }, [articleId, navigate]);
-
-  const getCategoryId = async (): Promise<Result<string | null, null>> => {
-    if (!categoryName) {
-      return Result.ok(null);
-    }
-
-    const result = await categoryApi.all({ name: categoryName });
-
-    if (result.isErr()) {
-      handleError(result.unwrap(), navigate, openSnackbar, "top", "center");
-      return Result.err(null);
-    }
-
-    const categories = (result.unwrap() as PagedBody<Category>).items as Array<Category>;
-
-    if (categories.length === 0) {
-      // If the category does not exist, create a new category and return the id of the new category.
-      const result = await categoryApi.create({ name: categoryName });
-
-      if (result.isErr()) {
-        handleError(result.unwrap(), navigate, openSnackbar, "top", "center");
-        return Result.err(null);
-      }
-
-      const category = result.unwrap() as Category;
-      return Result.ok(category.id);
-    }
-
-    return Result.ok(categories[0].id);
-  };
 
   const updateArticle = async (articleId: string, articleStatus: ArticleStatus, categoryId: string | null): Promise<Result<Article, null>> => {
     const updatedArticle: UpdateArticle = {
@@ -227,7 +117,7 @@ function ArticleForm() {
     return Result.ok(article);
   };
 
-  const attachTags = async (articleId: string, selectedTags: Array<Tag>): Promise<Result<null, null>> => {
+  const attachTags = async (articleId: string, selectedTags: Array<ArticleTag>): Promise<Result<null, null>> => {
     const result = await articleApi.attachTags(articleId, selectedTags.map((tag) => tag.id));
 
     if (result.isErr()) {
@@ -238,12 +128,14 @@ function ArticleForm() {
     return Result.ok(null);
   };
 
+  // Articles are cached for up to 30 minutes, so have the pages showing this one fetch it again
+  const invalidateArticle = (articleId: string) => {
+    queryClient.invalidateQueries({ queryKey: ["articles", "detail", articleId] });
+    queryClient.invalidateQueries({ queryKey: ["articles", "list"] });
+  };
+
   const saveArticle = async (articleId: string, ArticleStatus: ArticleStatus) => {
-    const getCategoryIdResult = await getCategoryId();
-    if (getCategoryIdResult.isErr()) {
-      return;
-    }
-    const categoryId = getCategoryIdResult.unwrap();
+    const categoryId = selectedCategory?.id ?? null;
 
     const updateArticleResult = await updateArticle(articleId, ArticleStatus, categoryId);
     if (updateArticleResult.isErr()) {
@@ -252,6 +144,8 @@ function ArticleForm() {
     const article = updateArticleResult.unwrap() as Article;
 
     const articleTagsResult = await attachTags(article.id, selectedTags);
+    // Even when attaching the tags failed, the article itself has been updated
+    invalidateArticle(article.id);
     if (articleTagsResult.isErr()) {
       return;
     }
@@ -287,23 +181,24 @@ function ArticleForm() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
+      {/* Stacked on narrow screens, where the fields do not fit in one row */}
       <Stack
-        direction="row"
+        direction={{ xs: "column", md: "row" }}
         sx={{
           padding: 2,
           justifyContent: "space-between",
-          alignItems: "flex-end",
+          alignItems: { xs: "stretch", md: "flex-end" },
           gap: 2
         }}>
         <ArticleField>
           <ArticleTitleInput title={title} setTitle={setTitle} />
         </ArticleField>
         <ArticleField>
-          <ArticleCategorySelector existingCategories={existingCategories} categoryName={categoryName} setCategoryName={setCategoryName} />
+          <ArticleCategorySelector userId={userId} value={selectedCategory} onChange={setSelectedCategory} />
         </ArticleField>
         <ArticleField>
-          <ArticleTagSelector existingTags={existingTags} selectedTags={selectedTags} setSelectedTags={setSelectedTags} />
+          <ArticleTagSelector userId={userId} value={selectedTags} onChange={setSelectedTags} />
         </ArticleField>
         <ArticleField>
           <ArticleImageUploader articleId={articleId} uploadedImages={uploadedImages} setUploadedImages={setUploadedImages} onImageUpload={handleImageUpload} onDeleteImage={handleDeleteImage} />
@@ -312,9 +207,6 @@ function ArticleForm() {
           <Button
             variant="outlined"
             endIcon={<PublishIcon />}
-            sx={{
-              fontFamily: "monospace",
-            }}
             onClick={handlePublish}>
             Publish
           </Button>
@@ -327,9 +219,10 @@ function ArticleForm() {
         height={1200}
         previewOptions={{
           rehypePlugins: [rehypeSanitize],
+          style: { fontFamily: FONT_FAMILY.article },
         }}
       />
-    </ThemeProvider>
+    </>
   );
 }
 

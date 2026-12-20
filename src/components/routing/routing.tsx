@@ -3,7 +3,6 @@ import BasePage from "../layout/BasePage";
 import ErrorPage from "../layout/ErrorPage";
 import HelloWorld from "../../views/HelloWorld";
 import Top from "../../views/Top";
-import ArticlesByCategory from "../../views/ArticlesByCategory";
 import Articles from "../../views/Articles/Public/Articles";
 import Article from "../../views/Articles/Public/Article";
 import SignIn from "../../views/SignIn";
@@ -12,6 +11,7 @@ import SearchResults from "../../views/SearchResults";
 import ArticlesByUser from "../../views/Articles/User/ArticlesByUser";
 import ArticleByUser from "../../views/Articles/User/ArticleByUser";
 import MyArticles from "../../views/MyArticles";
+import MyArticle from "../../views/MyArticle";
 import Settings from "../../views/Settings";
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -38,10 +38,6 @@ export const router = createBrowserRouter([
         element: <Article />
       },
       {
-        "path": "/category/:categoryId/articles",
-        element: <ArticlesByCategory />
-      },
-      {
         "path": "/signin",
         element: <SignIn />
       },
@@ -64,6 +60,10 @@ export const router = createBrowserRouter([
       {
         "path": "/myarticles",
         element: <ProtectedRoute><MyArticles /></ProtectedRoute>
+      },
+      {
+        "path": "/myarticles/:articleId",
+        element: <ProtectedRoute><MyArticle /></ProtectedRoute>
       },
       {
         "path": "/user/:userId/articles",
