@@ -70,20 +70,21 @@ function ArticleDescription({ scope = "public" }: ArticleProps) {
               {article.title}
             </Typography>
           </Grid>
-          {article.createdAt && (
-            <Grid item xs={6}>
-              <Typography variant="body1" color="text.secondary">
-                created: {format(article.createdAt, "MMMM dd, yyyy")}
-              </Typography>
-            </Grid>
-          )}
-          {article.updatedAt !== article.createdAt && (
-            <Grid item xs={12}>
-              <Typography variant="body1" color="text.secondary">
-                updated: {format(article.updatedAt, "MMMM dd, yyyy")}
-              </Typography>
-            </Grid>
-          )}
+          <Grid item xs={12}>
+            {/* Each date stays on one line; on narrow screens the second one moves below */}
+            <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, color: "text.secondary" }}>
+              {article.createdAt && (
+                <Typography component="time" dateTime={article.createdAt} sx={{ whiteSpace: "nowrap" }}>
+                  Created {format(article.createdAt, "MMMM dd, yyyy")}
+                </Typography>
+              )}
+              {article.updatedAt !== article.createdAt && (
+                <Typography component="time" dateTime={article.updatedAt} sx={{ whiteSpace: "nowrap" }}>
+                  Updated {format(article.updatedAt, "MMMM dd, yyyy")}
+                </Typography>
+              )}
+            </Box>
+          </Grid>
           <Grid item xs={12} sx={{ my: 2 }}>
             <ArticleSummarySection
               articleId={article.id}

@@ -33,6 +33,7 @@ type UserMenuItem = typeof USER_MENU_ITEMS[number];
 const navButtonSx = {
   minWidth: 0,
   px: 1,
+  whiteSpace: 'nowrap',
   fontSize: '0.8125rem',
   fontWeight: 400,
   letterSpacing: '.08em',
