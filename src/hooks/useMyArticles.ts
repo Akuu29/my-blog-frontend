@@ -1,18 +1,18 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { articleApi } from "../services/article-api";
+import { myArticleApi } from "../services/article-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { ArticleStatus } from "../types/article";
-import type { Article } from "../types/article";
+import type { ArticleFilters, ArticleStatus, ArticleView } from "../types/article";
 import type { PagedBody } from "../types/paged-body";
 
 const MY_ARTICLES_STALE_TIME = 5 * 60 * 1000; // 5 min
 
+// The signed-in user's own articles (/me/articles) in any status
 export function useMyArticles(
-  userId: string,
   status: ArticleStatus,
-  tagIds: string[],
+  filters: ArticleFilters,
   page: number,
+  enabled = true,
 ) {
   const queryClient = useQueryClient();
   const perPage = ARTICLES_PER_PAGE;
@@ -20,44 +20,34 @@ export function useMyArticles(
   const offset = (safePage - 1) * perPage;
 
   const query = useQuery({
-    queryKey: ["articles", "list", { status, userId, tagIds, page: safePage, perPage }],
+    queryKey: ["articles", "list", { scope: "own", status, ...filters, page: safePage, perPage }],
     queryFn: async () => {
-      const result = tagIds.length > 0
-        ? await articleApi.findByTag(
-          { tagIds, userId, articleStatus: status },
-          { offset, perPage },
-        )
-        : await articleApi.all(
-          { status, userId },
-          { offset, perPage },
-        );
+      const result = await myArticleApi.all(
+        { status, ...filters },
+        { offset, perPage },
+      );
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: MY_ARTICLES_STALE_TIME,
-    enabled: !!userId,
+    enabled,
   });
 
   useEffect(() => {
     if (!query.data?.hasNext) return;
     queryClient.prefetchQuery({
-      queryKey: ["articles", "list", { status, userId, tagIds, page: safePage + 1, perPage }],
+      queryKey: ["articles", "list", { scope: "own", status, ...filters, page: safePage + 1, perPage }],
       queryFn: async () => {
-        const result = tagIds.length > 0
-          ? await articleApi.findByTag(
-            { tagIds, userId, articleStatus: status },
-            { offset: offset + perPage, perPage },
-          )
-          : await articleApi.all(
-            { status, userId },
-            { offset: offset + perPage, perPage },
-          );
+        const result = await myArticleApi.all(
+          { status, ...filters },
+          { offset: offset + perPage, perPage },
+        );
         if (result.isErr()) throw result.unwrap();
-        return result.unwrap() as PagedBody<Article>;
+        return result.unwrap() as PagedBody<ArticleView>;
       },
       staleTime: MY_ARTICLES_STALE_TIME,
     });
-  }, [safePage, query.data?.hasNext, queryClient, userId, status, tagIds, offset, perPage]);
+  }, [safePage, query.data?.hasNext, queryClient, status, filters, offset, perPage]);
 
   return query;
 }

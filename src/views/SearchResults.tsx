@@ -1,9 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
 import Alert from "@mui/material/Alert";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
@@ -16,17 +14,11 @@ import UserList from "./UserList";
 import { articleApi } from "../services/article-api";
 import { userApi } from "../services/user-api";
 import { ARTICLES_PER_PAGE } from "../config/constants";
-import type { Article } from "../types/article";
+import type { ArticleView } from "../types/article";
 import type { User } from "../types/user";
 import type { PagedBody } from "../types/paged-body";
 
 const SEARCH_STALE_TIME = 5 * 60 * 1000; // 5 min
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "string",
-  }
-});
 
 type SearchType = 'articles' | 'users';
 
@@ -47,7 +39,7 @@ function SearchResults() {
         { offset: (page - 1) * ARTICLES_PER_PAGE, perPage: ARTICLES_PER_PAGE },
       );
       if (result.isErr()) throw result.unwrap();
-      return result.unwrap() as PagedBody<Article>;
+      return result.unwrap() as PagedBody<ArticleView>;
     },
     staleTime: SEARCH_STALE_TIME,
     enabled: !!trimmedQuery,
@@ -160,35 +152,30 @@ function SearchResults() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
-      <PageLayout
-        leftSideBar={<Stack spacing={1} />}
-        rightSideBar={<Stack spacing={1} />}
-      >
-        <Box sx={{ py: 2 }}>
-          {/* Search Header */}
-          <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: "bold" }}>
-            Search Results
+    <PageLayout>
+      <Box>
+        {/* Search Header */}
+        <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: "bold" }}>
+          Search Results
+        </Typography>
+
+        {searchQuery && (
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            Searching for: "{searchQuery}"
           </Typography>
+        )}
 
-          {searchQuery && (
-            <Typography variant="h6" color="text.secondary" gutterBottom>
-              Searching for: "{searchQuery}"
-            </Typography>
-          )}
-
-          <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
-            <Tabs value={currentTab} onChange={handleTabChange}>
-              <Tab label={`Articles (${articleTotal})`} value="articles" />
-              <Tab label={`Users (${userTotal})`} value="users" />
-            </Tabs>
-          </Box>
-
-          {/* Search Results */}
-          {renderResults()}
+        <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
+          <Tabs value={currentTab} onChange={handleTabChange}>
+            <Tab label={`Articles (${articleTotal})`} value="articles" />
+            <Tab label={`Users (${userTotal})`} value="users" />
+          </Tabs>
         </Box>
-      </PageLayout>
-    </ThemeProvider>
+
+        {/* Search Results */}
+        {renderResults()}
+      </Box>
+    </PageLayout>
   );
 }
 

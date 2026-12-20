@@ -1,30 +1,27 @@
 import { useContext, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
-import MarkdownPreview from "@uiw/react-markdown-preview";
-import rehypeSanitize from "rehype-sanitize";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Grid from "@mui/material/Grid";
-import Card from "@mui/material/Card";
 import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 
 import ArticleAdminMenu from "./ArticleAdminMenu";
+import ArticleCard, { type CardTagFilter } from "./ArticleCard/ArticleCard";
+import ArticleGrid from "./ArticleCard/ArticleGrid";
 import { articleApi } from "../../../services/article-api";
 import handleError from "../../../utils/handle-error";
 import { ErrorSnackbarContext } from "../../../contexts/ErrorSnackbarContext";
-import type { Article, ArticleStatus } from "../../../types/article";
+import type { Article, ArticleSort, ArticleStatus, ArticleView } from "../../../types/article";
 import type { ErrorResponse } from "../../../types/error-response";
 import type { ErrorSnackbarContextProps } from "../../../types/error-snackbar-context";
 
 type ArticleListWithStatusProps = {
-  articles: Array<Article>;
-  userId?: string;
+  articles: Array<ArticleView>;
+  sort?: ArticleSort;
+  tagFilter?: CardTagFilter;
 }
 
-function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps) {
+function ArticleListWithStatus({ articles, sort, tagFilter }: ArticleListWithStatusProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { openSnackbar } = useContext(ErrorSnackbarContext) as ErrorSnackbarContextProps;
@@ -73,13 +70,8 @@ function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps)
     return <Chip label={label} color={color} size="small" />;
   };
 
-  const onClickArticle = (article: Article) => {
-    if (userId) {
-      navigate(`/user/${userId}/article/${article.id}`);
-    } else {
-      navigate(`/article/${article.id}`);
-    }
-  };
+  // Own articles (including private / draft) are only readable through /me, so open the own-article page
+  const getArticlePath = (article: Article) => `/myarticles/${article.id}`;
 
   if (articles.length === 0) {
     return (
@@ -90,62 +82,28 @@ function ArticleListWithStatus({ articles, userId }: ArticleListWithStatusProps)
   }
 
   return (
-    <Stack spacing={2} direction="column">
+    <ArticleGrid>
       {articles.map((article) => (
-        <Card
-          variant="elevation"
+        <ArticleCard
           key={article.id}
-          sx={{ height: 230, padding: 1, cursor: "pointer" }}
-          onClick={() => onClickArticle(article)}
-        >
-          <Grid container spacing={1}>
-            <Grid item xs={12}>
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Typography variant="h5">{article.title}</Typography>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  {getStatusBadge(article.status)}
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <ArticleAdminMenu
-                      articleStatus={article.status}
-                      deleteArticle={() => deleteArticle(article.id)}
-                      editArticle={() => navigate(`/editor/${article.id}`)}
-                      changeStatus={(status) => changeStatus({ articleId: article.id, status })}
-                    />
-                  </div>
-                </Box>
-              </Box>
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="body2" color="text.secondary">
-                {format(article.updatedAt, "MMMM dd, yyyy")}
-              </Typography>
-            </Grid>
-            <Grid item xs={12}>
-              <div style={{
-                display: "-webkit-box",
-                WebkitBoxOrient: "vertical",
-                WebkitLineClamp: 3,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                wordBreak: "break-word",
-                whiteSpace: "normal",
-              }}>
-                <MarkdownPreview
-                  source={article.body}
-                  style={{
-                    backgroundColor: "transparent",
-                    color: "inherit",
-                    fontFamily: "string",
-                  }}
-                  skipHtml={true}
-                  rehypePlugins={[rehypeSanitize]}
-                />
-              </div>
-            </Grid>
-          </Grid>
-        </Card>
+          article={article}
+          to={getArticlePath(article)}
+          dateField={sort === "updated_desc" ? "updatedAt" : "createdAt"}
+          tagFilter={tagFilter}
+          actions={
+            <>
+              {getStatusBadge(article.status)}
+              <ArticleAdminMenu
+                articleStatus={article.status}
+                deleteArticle={() => deleteArticle(article.id)}
+                editArticle={() => navigate(`/editor/${article.id}`)}
+                changeStatus={(status) => changeStatus({ articleId: article.id, status })}
+              />
+            </>
+          }
+        />
       ))}
-    </Stack>
+    </ArticleGrid>
   );
 }
 

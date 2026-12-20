@@ -14,19 +14,20 @@ import { useDeleteSummary } from "../../../../hooks/useDeleteSummary";
 import { getSummaryErrorMessage } from "../../../../services/article-summary-api";
 import ArticleSummaryDisplay from "./ArticleSummaryDisplay";
 import ArticleSummaryAdmin from "./ArticleSummaryAdmin";
-import type { ArticleStatus } from "../../../../types/article";
+import type { ArticleScope, ArticleStatus } from "../../../../types/article";
 import type { SummaryLang } from "../../../../types/article-summary";
 
 type ArticleSummarySectionProps = {
   articleId: string;
   articleStatus: ArticleStatus;
   isOwner: boolean;
+  scope?: ArticleScope;
 };
 
-function ArticleSummarySection({ articleId, articleStatus, isOwner }: ArticleSummarySectionProps) {
+function ArticleSummarySection({ articleId, articleStatus, isOwner, scope = "public" }: ArticleSummarySectionProps) {
   const snackbarContext = useContext(ErrorSnackbarContext);
 
-  const { data: summary, isPending, isError } = useArticleSummary(articleId);
+  const { data: summary, isPending, isError } = useArticleSummary(articleId, scope);
   const generateMutation = useGenerateSummary(articleId);
   const deleteMutation = useDeleteSummary(articleId);
 

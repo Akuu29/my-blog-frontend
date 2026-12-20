@@ -1,6 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -32,12 +31,6 @@ import { UserStatusContext } from "../contexts/UserStatusContext";
 import type { ErrorSnackbarContextProps } from "../types/error-snackbar-context";
 import type { UserStatusContextProps } from "../types/user-status-context";
 import { AuthApiContext } from "../contexts/AuthApiContext";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: "string",
-  }
-});
 
 type SettingMenu = "user-settings";
 
@@ -296,9 +289,9 @@ function Settings() {
   };
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
       <Box sx={{ maxWidth: 1200, mx: "auto", p: 3 }}>
-        <Typography variant="h4" sx={{ fontFamily: "monospace", mb: 3 }}>
+        <Typography variant="h4" sx={{ mb: 3 }}>
           Settings
         </Typography>
 
@@ -346,7 +339,7 @@ function Settings() {
           </Button>
         </DialogActions>
       </Dialog>
-    </ThemeProvider>
+    </>
   );
 }
 

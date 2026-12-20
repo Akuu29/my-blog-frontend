@@ -1,71 +1,60 @@
-import { useState, MouseEvent, ChangeEvent } from "react";
-import Box from "@mui/material/Box";
+import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import IconButton from "@mui/material/IconButton";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
+
+import { filterWithCreateOption, getOptionLabel, isCreateOption, type CreateOption } from "./creatable-options";
+import { LABEL_NAME_MAX_LENGTH } from "../../config/label-kinds";
+import { useCreateLabel } from "../../hooks/useCreateLabel";
+import { useUserCategories } from "../../hooks/useUserCategories";
+import type { ArticleCategory } from "../../types/article";
 
 type ArticleCategorySelectorProps = {
-  existingCategories: Array<{ name: string }>;
-  categoryName: string | undefined;
-  setCategoryName: (categoryName: string | undefined) => void;
-}
+  // The signed-in user, who owns the categories
+  userId: string;
+  value: ArticleCategory | null;
+  onChange: (category: ArticleCategory | null) => void;
+};
 
-function ArticleCategorySelector({ existingCategories, categoryName, setCategoryName }: ArticleCategorySelectorProps) {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+// Picks one of the user's categories, or creates one from the typed name
+function ArticleCategorySelector({ userId, value, onChange }: ArticleCategorySelectorProps) {
+  const { data: categories = [] } = useUserCategories(userId);
+  const { createLabel, isCreating } = useCreateLabel("category", userId);
 
-  const onClickDropIcon = (event: MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const onChangeCategory = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setCategoryName(event.target.value);
-  };
-
-  const onClickCategoryItem = (event: MouseEvent<HTMLElement>) => {
-    setCategoryName(event.currentTarget.textContent || undefined);
-    setAnchorEl(null);
+  const handleChange = async (option: ArticleCategory | CreateOption | null) => {
+    if (option && isCreateOption(option)) {
+      const category = await createLabel(option.createName);
+      if (category) onChange(category);
+      return;
+    }
+    onChange(option);
   };
 
   return (
-    <Box sx={{
-      display: "flex",
-      justifyContent: "flex-end",
-      width: "100%",
-    }}>
-      <TextField
-        label="Category"
-        variant="standard"
-        // To make the label of the TextField not overlap with the value.
-        value={categoryName ? categoryName : ""}
-        sx={{
-          marginRight: "auto",
-          marginLeft: "auto",
-          width: "70%"
-        }}
-        InputProps={{
-          endAdornment: (
-            <IconButton onClick={onClickDropIcon} sx={{ padding: '2px' }}>
-              <ArrowDropDownIcon />
-            </IconButton>
-          ),
-        }}
-        onChange={onChangeCategory}
-      />
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}>
-        {existingCategories.map((existingCategory, index) => (
-          <MenuItem
-            key={index}
-            onClick={onClickCategoryItem}>
-            {existingCategory.name}
-          </MenuItem>
-        ))}
-      </Menu>
-    </Box>
+    <Autocomplete<ArticleCategory | CreateOption>
+      options={categories}
+      value={value}
+      onChange={(_, option) => handleChange(option)}
+      filterOptions={filterWithCreateOption<ArticleCategory>(categories)}
+      getOptionLabel={getOptionLabel}
+      isOptionEqualToValue={(option, selected) =>
+        !isCreateOption(option) && !isCreateOption(selected) && option.id === selected.id}
+      renderOption={(props, option) => (
+        <li {...props}>
+          {isCreateOption(option) ? `Create "${option.createName}"` : option.name}
+        </li>
+      )}
+      autoHighlight
+      loading={isCreating}
+      disabled={isCreating}
+      sx={{ width: "100%" }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label="Category"
+          variant="standard"
+          inputProps={{ ...params.inputProps, maxLength: LABEL_NAME_MAX_LENGTH.category }}
+        />
+      )}
+    />
   );
 }
 
